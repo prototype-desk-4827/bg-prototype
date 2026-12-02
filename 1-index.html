@@ -1,0 +1,635 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BG - نموذج تحليل العقود والمناقصات والكميات</title>
+<style>:root{--navy:#0b2a4a;--blue:#1560bd;--teal:#0f9d8a;--bg:#eef2f7;--ink:#17212b;--mut:#5b6b7b;--line:#e1e7ee}
+*{box-sizing:border-box}body{font-family:system-ui,-apple-system,"Segoe UI",Tahoma,"Noto Naskh Arabic",sans-serif;margin:0;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.55}
+header{background:linear-gradient(135deg,var(--navy),var(--blue));color:#fff;padding:14px 16px;display:flex;align-items:center;gap:12px}
+.logo{width:44px;height:44px;border-radius:12px;background:#fff;color:var(--navy);display:grid;place-items:center;font-weight:800;font-size:20px;letter-spacing:-1px;flex:none;box-shadow:0 2px 8px #0004;border-bottom:4px solid var(--teal)}
+header h1{margin:0;font-size:19px;font-weight:700}header small{opacity:.88;display:block;font-size:12.5px}.hd{flex:1;min-width:0}
+.lg{display:flex;background:#ffffff26;border-radius:20px;padding:3px;flex:none}.lg button{border:0;background:none;color:#fff;font:inherit;font-size:13px;padding:5px 12px;border-radius:16px;cursor:pointer}.lg button.on{background:#fff;color:var(--navy);font-weight:700}
+.warn{background:#fff8e1;color:#7a5a00;padding:9px 16px;font-size:12.5px;border-bottom:1px solid #f1e2b0}
+.tb{display:flex;gap:6px;padding:10px;overflow-x:auto;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5;scrollbar-width:none}.tb button{flex:none;border:0;background:#eef2f7;padding:9px 14px;border-radius:20px;font:inherit;font-size:14px;color:var(--ink);cursor:pointer}.tb button.on{background:var(--navy);color:#fff;font-weight:600}
+.pane{padding:10px 12px;max-width:980px;margin:0 auto}.card{background:#fff;border-radius:14px;padding:14px 15px;margin:10px 0;box-shadow:0 1px 3px #0b2a4a14,0 4px 14px #0b2a4a0a;overflow-x:auto;border:1px solid var(--line)}
+h3{margin:0 0 8px;font-size:16px;color:var(--navy)}select,input[type=text],textarea{width:100%;padding:11px;font:inherit;border:1px solid #c4cfdb;border-radius:10px;background:#fff;color:var(--ink)}
+select:focus,input:focus,textarea:focus{outline:2px solid #1560bd55;border-color:var(--blue)}
+button.go{background:var(--blue);color:#fff;border:0;border-radius:10px;padding:10px 18px;font:inherit;font-weight:600;margin-top:8px;cursor:pointer}button.go:active{transform:scale(.98)}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid var(--line);padding:7px 8px;text-align:start;vertical-align:top}th{background:#f3f6fa;color:var(--navy);font-weight:600}
+tr.bad td{background:#fdecee}.fl{padding:9px 11px;margin:8px 0;background:#f8fafc;border-radius:10px}.src{color:var(--mut);font-size:12px;margin-top:3px}.snip{white-space:pre-wrap;margin-top:4px}
+.ok{color:#1b7f3b;font-weight:600}.no{color:#c62828;font-weight:600}
+@media(max-width:520px){header h1{font-size:17px}.logo{width:38px;height:38px;font-size:17px}}
+@media print{header,.tb,.warn{display:none}}</style></head><body>
+<header><div class="logo">BG</div><div class="hd"><h1>BG · نموذج تجريبي</h1><small>تحليل العقود والمناقصات وجداول الكميات · مستندات وهمية</small></div><div class="lg" dir="ltr"><button data-nt data-l="ar" onclick="setUI('ar')">عربي</button><button data-nt data-l="en" onclick="setUI('en')">EN</button></div></header>
+<div class="warn">نموذج تجريبي. النتائج مبنية على قواعد ثابتة تقرأ صياغات معينة، وكل ملاحظة معها سطر المصدر. راجعها بشريا قبل أي قرار. المستندات هنا وهمية.</div>
+<div class="card" style="margin:8px"><b>ارفع مستندا:</b> Excel / Word / PDF / صورة / txt / csv<br><input type="file" multiple accept=".xlsx,.xls,.docx,.pdf,.png,.jpg,.jpeg,.txt,.csv,.md" onchange="upload(this)"><div class="src">لغة الـOCR للصور والمسح: <select id="ocrl" style="width:auto;padding:4px 8px" onchange="window.OCRLANG=this.value"><option value="ara">عربي</option><option value="eng">English</option></select></div><div id="ust" class="src"></div></div><div class="tb"><button onclick="tab(0)">العقود والمناقصات</button><button onclick="tab(1)">جدول الكميات</button><button onclick="tab(2)">بحث بمصادر</button><button onclick="tab(3)">الحالة والحماية</button><button onclick="tab(4)">صياغة وفهم</button><button onclick="tab(5)">قرار الأسعار</button></div>
+<div class="pane" id="p0"><select id="docsel" onchange="viewDoc()"></select><div id="docout"></div><div id="aiout"></div>
+<div class="card"><h3>مقارنة الشروط بين العقود والمناقصات</h3><div id="cmp"></div></div></div>
+<div class="pane" id="p1"><select id="boqsel" onchange="viewBOQ()"></select><div id="boqout"></div></div>
+<div class="pane" id="p2"><input type="text" id="q" placeholder="اسأل: ما غرامة التأخير؟ متى آخر موعد للعطاءات؟" onkeydown="if(event.key=='Enter')doSearch()"><button class="go" onclick="doSearch()">بحث</button> <button class="go" style="background:#2e7d32" onclick="aiSearch()">اسأل BG بالذكاء الاصطناعي</button><div id="sres"></div></div>
+<div class="pane" id="p4"><div class="card"><h3>اطلب من BG كأنه زميل</h3>اختر المستندات (أو لا تختار)، ثم اكتب طلبك بحرية: لخّص، اشرح، قارن، اكتب خطابا أو مذكرة أو إيميلا. تقدر تكمل بالمتابعة: "اختصرها" أو "غيّر النبرة".<div id="dlist" style="max-height:140px;overflow:auto;margin:8px 0"></div>
+<select id="dstyle" style="margin-bottom:6px"><option>رسمي مختصر</option><option>رسمي مفصّل</option><option>ودّي مهني</option><option>ملخص تنفيذي للإدارة</option></select>
+<select id="dlang" style="margin-bottom:6px"><option value="auto">اللغة: نفس لغة طلبي</option><option value="ar">عربي</option><option value="en">English</option></select>
+<textarea id="dins" dir="auto" placeholder="مثال: اكتب خطاب للمورد نطلب فيه موعد التوريد النهائي بالإشارة للخطاب السابق" style="width:100%;min-height:90px;box-sizing:border-box;font:inherit;border:1px solid #bcc;border-radius:8px;padding:8px"></textarea>
+<button class="go" onclick="draftSend()">أرسل</button> <button class="go" style="background:#777" onclick="draftClear()">محادثة جديدة</button><div id="dst" class="src"></div></div><div id="dchat"></div></div>
+<div class="pane" id="p5"><div class="card"><h3>مقارنة العروض بجدول الكميات والأسعار المرجعية</h3>الأسعار المرجعية تؤخذ من ملفاتك فقط (نشرة أسعار، مستخلص، ملف رسمي ترفعه). BG لا يخترع أسعار سوق ولا يبحث في الإنترنت.<br><select id="dboq" style="margin:6px 0"></select><label>حد التنبيه فوق السعر المرجعي %: <input type="text" id="dtol" value="10" style="width:70px"></label><br><button class="go" onclick="viewDecide()">قارن</button></div><div id="dcout"></div></div>
+<div class="pane" id="p3"><div class="card"><h3>الذكاء الاصطناعي (اختياري)</h3>النموذج: Gemini من Google، بمفتاح مجاني من AI Studio. المفتاح يتحفظ على جهازك فقط. عند الاستخدام يتبعت لـGoogle المقاطع المطلوبة فقط.<br><b>على المفتاح المجاني: مستندات وهمية فقط.</b> الخطة المجانية قد تستخدم المحتوى لتحسين منتجات Google. للمستندات الحقيقية لازم خطة مدفوعة بشروط عدم التدريب، وده قرار صاحب الشركة.<br><input type="text" id="akey" placeholder="AIza... أو AQ..." autocomplete="off"><button class="go" onclick="saveKey()">حفظ المفتاح</button><div id="ast" class="src"></div><label><input type="checkbox" id="okdummy"> أؤكد أن المستندات المستخدمة وهمية</label></div><div class="card"><h3>إيه اشتغل وإيه محتاج تطوير</h3><table>
+<tr><td class="ok">يعمل</td><td>استخراج بنود العقد والمناقصة (قيمة، مدة، غرامة، سقف، دفعة مقدمة، ضمان، صيانة، تأمين ابتدائي، موعد، تحكيم) مع سطر المصدر</td></tr>
+<tr><td class="ok">يعمل</td><td>تنبيهات مخاطر: غرامة بلا سقف، نسبة غرامة عالية، بنود ناقصة، موعد قريب</td></tr>
+<tr><td class="ok">يعمل</td><td>مقارنة الشروط بين العقد والمناقصة</td></tr>
+<tr><td class="ok">يعمل</td><td>جدول الكميات: فحص كمية × سعر، مجموع البنود، الإجمالي الكلي، تكرار، أصفار، وحدات ناقصة</td></tr>
+<tr><td class="ok">يعمل</td><td>بحث بالعربي مع اسم المستند والصفحة</td></tr>
+<tr><td class="no">يحتاج تطوير</td><td>قراءة PDF وWord وExcel والمسح الضوئي (OCR عربي)</td></tr>
+<tr><td class="no">يحتاج تطوير</td><td>فهم صياغات حرة وطويلة (يحتاج نموذج ذكاء اصطناعي، ولو للمستندات الحقيقية يلزم نسخة مدفوعة بشروط عدم التدريب)</td></tr>
+<tr><td class="no">يحتاج تطوير</td><td>مقارنة جدول الكميات بالعطاءات وأسعار السوق، وتحليل مواصفات فنية</td></tr>
+<tr><td class="no">لم يبدأ</td><td>الأرشفة والتصنيف الشامل، متابعة المشروعات، المشتريات، المراسلات</td></tr></table></div>
+<div class="card"><h3>حدود الدقة</h3>التحليل يقرأ الصيغ المتوقعة فقط. عبارة مكتوبة بشكل مختلف قد لا تُلتقط، لذلك "غير موجود" معناه "لم يُلتقط". الأرقام تُحسب حسابيا وهي دقيقة لما قرأه. لم يُجرَّب على مستندات حقيقية.</div>
+<div class="card"><h3>الحماية</h3>الصفحة تعمل كلها داخل المتصفح بلا خادم، ولا تخزن شيئا. لا يُرسل أي مستند لأي خدمة. عند التركيب على سيستم الشركة: صلاحيات حسب المستخدم، سجل استخدام، نسخ احتياطي، ومكان التخزين تحدده الشركة.</div></div>
+<script src="./jszip.min.js"></script><script src="./xlsx.full.min.js"></script><script src="./pdf.min.js"></script><script src="./tesseract.min.js"></script><script>const DOCS=[
+{id:'D1',name:'عقد توريد وتنفيذ - مشروع PRJ-101',pages:[
+`عقد توريد وتنفيذ رقم 2026/14
+الطرف الأول: شركة النيل للتطوير العقاري
+الطرف الثاني: شركة الأمل للمقاولات
+المشروع: PRJ-101 مبنى إداري - القاهرة الجديدة
+تاريخ التوقيع: 2026-03-01`,
+`البند الثالث: قيمة العقد
+قيمة العقد الإجمالية 4,850,000 جنيه شاملة ضريبة القيمة المضافة.
+تصرف دفعة مقدمة بنسبة 15% من قيمة العقد بعد تقديم خطاب ضمان.
+
+البند الرابع: مدة التنفيذ
+مدة التنفيذ 14 شهرا من تاريخ استلام الموقع.`,
+`البند السابع: غرامة التأخير
+يلتزم الطرف الثاني بغرامة تأخير 0.5% من قيمة العقد عن كل أسبوع تأخير بحد أقصى 10% من قيمة العقد.
+
+البند الثامن: الضمان والصيانة
+ضمان حسن التنفيذ 5% من قيمة العقد. فترة الصيانة 12 شهرا من الاستلام الابتدائي.
+
+البند الثاني عشر: فض النزاعات
+تحال النزاعات إلى التحكيم بمركز القاهرة الإقليمي وفق القانون المصري.`]},
+{id:'D2',name:'كراسة شروط مناقصة - مشروع PRJ-102',pages:[
+`كراسة شروط مناقصة رقم 2026/09
+المشروع: PRJ-102 مخازن لوجستية - العاشر من رمضان
+الجهة الطالبة: شركة النيل للتطوير العقاري
+آخر موعد لتقديم العطاءات: 2026-12-20`,
+`شروط التقديم
+يرفق مع العطاء تأمين ابتدائي بنسبة 1% من قيمة العطاء.
+مدة التنفيذ المطلوبة 9 شهور.
+تقدر القيمة التقديرية للمناقصة بمبلغ 6,200,000 جنيه.
+يستبعد أي عطاء لا يرفق به السجل التجاري وشهادة الضرائب.`,
+`غرامة التأخير 1% من قيمة العقد عن كل أسبوع بدون حد أقصى.
+يحق للجهة الطالبة إلغاء المناقصة دون إبداء أسباب.`]},
+{id:'D3',name:'جدول كميات - مشروع PRJ-101 (أعمال الهيكل)',pages:[
+`جدول كميات أعمال الهيكل الخرساني - PRJ-101
+بند | الوصف | الوحدة | الكمية | سعر الوحدة | الإجمالي
+1 | خرسانة عادية للقواعد | م3 | 120 | 1,800 | 216,000
+2 | خرسانة مسلحة للأعمدة | م3 | 85 | 4,200 | 357,000
+3 | حديد تسليح | طن | 60 | 38,000 | 2,280,000
+4 | أعمال نجارة مسلحة | م2 | 900 | 350 | 325,000
+الإجمالي الكلي | 3,178,000 جنيه`]},
+{id:'D4',name:'عرض سعر - مورد: الأهرام للتوريدات',pages:[
+`عرض سعر رقم 771 - مشروع PRJ-101
+المورد: الأهرام للتوريدات
+تاريخ العرض: 2026-11-18
+صنف | الوحدة | الكمية | سعر الوحدة
+حديد تسليح | طن | 60 | 37,500
+أسمنت | طن | 200 | 2,900
+رمل | م3 | 150 | 310
+طوب | ألف | 40 | 4,100
+شروط الدفع: 30 يوم. التسليم خلال 10 أيام.`]},
+{id:'D5',name:'عرض سعر - مورد: الدلتا للحديد والأسمنت',pages:[
+`عرض سعر رقم 5521 - مشروع PRJ-101
+المورد: الدلتا للحديد والأسمنت
+تاريخ العرض: 2026-11-20
+صنف | الوحدة | الكمية | سعر الوحدة
+حديد تسليح | طن | 60 | 38,200
+أسمنت | طن | 200 | 2,750
+رمل | م3 | 150 | 330
+شروط الدفع: نقدا عند التسليم. التسليم خلال 5 أيام.
+ملاحظة: لا يشمل العرض صنف الطوب.`]},
+{id:'D6',name:'عرض سعر - مورد: السلام للمواد',pages:[
+`عرض سعر رقم 90 - مشروع PRJ-101
+المورد: السلام للمواد
+تاريخ العرض: 2026-11-22
+صنف | الوحدة | الكمية | سعر الوحدة
+حديد تسليح | طن | 60 | 37,900
+أسمنت | طن | 200 | 2,800
+رمل | م3 | 150 | 300
+طوب | ألف | 40 | 4,300
+شروط الدفع: 45 يوم. التسليم خلال 14 يوم.`]},
+{id:'D7',name:'تقرير متابعة أسبوعي - مشروع PRJ-101',pages:[
+`تقرير متابعة أسبوعي - PRJ-101 - الأسبوع المنتهي 2026-11-26
+نسبة الإنجاز الفعلي 38% مقابل 45% مخطط.
+تأخر صب سقف الدور الثالث بسبب تأخر توريد الحديد.
+مهمة | الوصف | المسؤول | الموعد | الحالة
+مهمة | اعتماد عينة الحديد | م. هالة | 2026-11-24 | قيد التنفيذ
+مهمة | صب سقف الدور الثالث | م. كريم | 2026-12-05 | قيد التنفيذ
+مهمة | تقديم مستخلص رقم 4 | أ. سامي | 2026-11-30 | لم تبدأ
+مهمة | تسليم رسومات الكهرباء المعدلة | م. دينا | 2026-11-20 | منجزة
+مهمة | اجتماع تنسيق مع المالك | أ. سامي | 2026-12-10 | لم تبدأ`]},
+{id:'D8',name:'خطاب - تأخر توريد حديد التسليح PRJ-101',pages:[
+`إلى: شركة الأهرام للتوريدات
+من: شركة الأمل للمقاولات
+المشروع: PRJ-101
+بتاريخ 2026-11-15
+بالإشارة إلى أمر التوريد رقم 330، نحيطكم علما بتأخر توريد 20 طنا من حديد التسليح عن الموعد المتفق عليه بمقدار 6 أيام، ونطلب موافاتنا بموعد التوريد النهائي كتابة.`]}
+];
+DOCS.push(
+{id:'D9',name:'قائمة أسعار مرجعية - ملف الشركة (بيانات وهمية)',pages:[
+`قائمة أسعار مرجعية داخلية - نوفمبر 2026 (بيانات وهمية للتجربة)
+صنف | الوحدة | السعر | المصدر | التاريخ
+حديد تسليح | طن | 38,000 | ملف الشركة: نشرة أسعار داخلية | 2026-11-10
+أسمنت | طن | 2,800 | ملف الشركة: نشرة أسعار داخلية | 2026-11-10
+رمل | م3 | 310 | ملف الشركة: نشرة أسعار داخلية | 2026-11-10
+طوب | ألف | 4,200 | ملف الشركة: نشرة أسعار داخلية | 2026-11-10
+خرسانة مسلحة للأعمدة | م3 | 4,300 | ملف الشركة: آخر مستخلص | 2026-10-25`]},
+{id:'D10',name:'عرض سعر - مورد: النخبة للمقاولات',pages:[
+`عرض سعر رقم 12 - مشروع PRJ-101
+المورد: النخبة للمقاولات
+تاريخ العرض: 2026-11-25
+صنف | الوحدة | الكمية | سعر الوحدة
+حديد تسليح | طن | 60 | 44,000
+أسمنت | طن | 200 | 3,300
+رمل | م3 | 150 | 380
+طوب | ألف | 40 | 4,900
+شروط الدفع: 15 يوم. التسليم خلال 3 أيام.`]});
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const AR='٠١٢٣٤٥٦٧٨٩';
+const MON={january:1,february:2,march:3,april:4,may:5,june:6,july:7,august:8,september:9,october:10,november:11,december:12};
+function engDates(s){const iso=(y,m,d)=>y+'-'+String(m).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+ return s.replace(/\b(\d{1,2})(?:st|nd|rd|th)?\s+(january|february|march|april|may|june|july|august|september|october|november|december),?\s+(20\d\d)/gi,(m,d,mo,y)=>iso(y,MON[mo.toLowerCase()],d)).replace(/\b(january|february|march|april|may|june|july|august|september|october|november|december)\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(20\d\d)/gi,(m,mo,d,y)=>iso(y,MON[mo.toLowerCase()],d))}
+function norm(s){return engDates(String(s)).toLowerCase().replace(/[\u064B-\u0652\u0640]/g,'').replace(/[إأآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/[٠-٩]/g,d=>AR.indexOf(d)).replace(/،/g,',')}
+const num=s=>parseFloat(String(s).replace(/,/g,''));
+const fmt=n=>Number(n).toLocaleString('en-US',{maximumFractionDigits:2});
+let USER=[]; const all=()=>DOCS.concat(USER);
+function lines(doc){const out=[];doc.pages.forEach((p,i)=>p.split('\n').forEach(l=>{if(l.trim())out.push({page:i+1,text:l.trim(),n:norm(l)})}));return out}
+// ---------- rules ----------
+const UNIT={اسبوع:'أسبوع',يوم:'يوم',شهر:'شهر',شهور:'شهر'};
+const UE={week:'week',weeks:'week',day:'day',days:'day',month:'month',months:'month'};
+const CURR=m=>(m||'').toUpperCase();
+const RULES=[
+ {k:'value',label:'قيمة العقد/العطاء',lab:'Contract / tender value',re:/(قيمه العقد|القيمه التقديريه)[^\d\n]*(\d[\d,]*)\s*جنيه/,f:m=>fmt(num(m[2]))+' جنيه',
+  en:/(?:contract (?:price|sum|value|amount)|estimated (?:value|cost|budget))[^\d\n]*?(?:(egp|usd|eur|gbp)\s*)?(\d[\d,]*(?:\.\d+)?)\s*(egp|usd|eur|gbp)?/,ef:m=>fmt(num(m[2]))+' '+CURR(m[1]||m[3])},
+ {k:'duration',label:'مدة التنفيذ',lab:'Completion period',re:/مده التنفيذ[^\d\n]*(\d+)\s*(شهر|شهور|اسبوع|يوم)/,f:m=>m[1]+' '+UNIT[m[2]],
+  en:/(?:time for completion|completion period|contract period|period of execution|execution period|duration)[^\d\n]*(\d+)\s*(months?|weeks?|days?)/,ef:m=>m[1]+' '+UE[m[2]]},
+ {k:'advance',label:'الدفعة المقدمة',lab:'Advance payment',re:/دفعه مقدمه[^\d\n]*(\d+(?:\.\d+)?)%/,f:m=>m[1]+'%',en:/advance payment[^\d\n]*(\d+(?:\.\d+)?)\s*%/,ef:m=>m[1]+'%'},
+ {k:'penalty',label:'غرامة التأخير',lab:'Delay damages',re:/غرامه (?:ال)?تاخير\s*(\d+(?:\.\d+)?)%[^\n]*?عن كل\s*(اسبوع|يوم|شهر)/,f:m=>m[1]+'% عن كل '+UNIT[m[2]],
+  en:/(?:liquidated damages|delay damages|late(?:ness)? penalt(?:y|ies)|penalt(?:y|ies) for delay)[^\d\n]*(\d+(?:\.\d+)?)\s*%[^\n]*?(?:per|for each|for every|every|each)\s*(week|day|month)/,ef:m=>m[1]+'% per '+m[2]},
+ {k:'cap',label:'الحد الأقصى للغرامة',lab:'Cap on damages',re:/بحد اقصي\s*(\d+(?:\.\d+)?)%/,f:m=>m[1]+'%',
+  en:/(?=.*(?:damages|penalt|delay))(?:.*?)(?:maximum(?: of)?|capped at|not (?:to )?exceed(?:ing)?|up to a maximum of)[^\d\n]*(\d+(?:\.\d+)?)\s*%/,ef:m=>m[1]+'%'},
+ {k:'perf',label:'ضمان حسن التنفيذ',lab:'Performance bond',re:/ضمان حسن التنفيذ\s*(\d+(?:\.\d+)?)%/,f:m=>m[1]+'%',en:/performance (?:bond|guarantee|security)[^\d\n]*(\d+(?:\.\d+)?)\s*%/,ef:m=>m[1]+'%'},
+ {k:'maint',label:'فترة الصيانة',lab:'Defects liability period',re:/فتره الصيانه\s*(\d+)\s*شهر/,f:m=>m[1]+' شهر',en:/(?:defects liability|maintenance|warranty) period[^\d\n]*(\d+)\s*(months?)/,ef:m=>m[1]+' month'},
+ {k:'bond',label:'التأمين الابتدائي',lab:'Bid bond',re:/تامين ابتدائي[^\d\n]*(\d+(?:\.\d+)?)%/,f:m=>m[1]+'%',en:/(?:bid|tender) (?:bond|security|guarantee)[^\d\n]*(\d+(?:\.\d+)?)\s*%/,ef:m=>m[1]+'%'},
+ {k:'deadline',label:'آخر موعد للعطاءات',lab:'Bid deadline',re:/اخر موعد[^\d\n]*(\d{4}-\d\d-\d\d)/,f:m=>m[1],en:/(?:deadline|closing date|submission date|submitted (?:by|before|no later than)|due (?:by|on))[^\d\n]*(\d{4}-\d\d-\d\d)/,ef:m=>m[1]},
+ {k:'arb',label:'التحكيم',lab:'Arbitration',re:/تحكيم/,f:m=>'منصوص عليه',en:/arbitrat/,ef:m=>'stated'},
+ {k:'cancel',label:'حق الإلغاء',lab:'Right to cancel',re:/يحق[^\n]*الغاء/,f:m=>'موجود',en:/(?:reserves?|has) the right to (?:cancel|reject|annul)/,ef:m=>'stated'},
+ {k:'terminate',label:'الفسخ',lab:'Termination',re:/فسخ/,f:m=>'منصوص عليه',en:/terminat/,ef:m=>'stated'},
+ {k:'fm',label:'القوة القاهرة',lab:'Force majeure',re:/قوه قاهره/,f:m=>'منصوص عليها',en:/force majeure/,ef:m=>'stated'}];
+const isEn=doc=>{const t=doc.pages.join(' ');return (t.match(/[A-Za-z]/g)||[]).length>(t.match(/[\u0600-\u06FF]/g)||[]).length*1.5};
+function extract(doc){const L=lines(doc),res={};
+ for(const r of RULES)for(const l of L){let m=l.n.match(r.re),v;if(m)v=r.f(m);else if((m=l.n.match(r.en)))v=r.ef(m);if(m){res[r.k]={val:v,src:l.text,page:l.page,raw:m};break}}
+ res._proj=(doc.pages.join(' ').match(/PRJ-\d+/)||[''])[0];
+ res._type=classify(doc);res._en=isEn(doc);return res}
+function classify(doc){const t=norm(doc.name+' '+doc.pages.join(' '));
+ const s=[['عقد',/عقد|الطرف الاول|الطرف الثاني|\bcontract agreement\b|\bthis agreement\b|\bcontractor\b|\bemployer\b/g],['مناقصة',/مناقصه|عطاءات|كراسه شروط|\btender\b|\bbidders?\b|invitation to bid/g],['جدول كميات',/جدول كميات|بند \| الوصف|bill of quantities|\bboq\b|item \| description/g],['عرض سعر',/عرض سعر|سعر الوحده|\bquotation\b|unit price/g],['تقرير',/تقرير|نسبه الانجاز|progress report|% complete/g],['خطاب',/^الي:|بالاشاره الي|نحيطكم|\bdear\b|\bsincerely\b|\bregards\b/gm]]
+ .map(([n,re])=>[n,(t.match(re)||[]).length]).sort((a,b)=>b[1]-a[1]);return s[0][1]?s[0][0]:'غير مصنف'}
+function flags(x,type){const f=[];const add=(lvl,t,src)=>f.push({lvl,t,src});
+ const p=x.penalty,c=x.cap;
+ if(p&&!c)add('high','غرامة التأخير بدون حد أقصى. الغرامة قد تتراكم بلا سقف ('+p.val+').',p.src);
+ if(p&&c&&num(c.val)>10)add('med','سقف الغرامة '+c.val+' أعلى من 10%، راجع المبلغ.',c.src);
+ if(p){const w=p.raw[1]*(p.raw[2]=='يوم'?7:p.raw[2]=='شهر'?1/4.3:1);if(w>=1&&!c)add('high','نسبة الغرامة الأسبوعية '+(Math.round(w*100)/100)+'% عالية.',p.src)}
+ if(type=='عقد'){
+  if(!x.arb)add('med','لا يوجد نص تحكيم واضح (لم يُعثر عليه في الصياغة المتوقعة).','');
+  if(!x.terminate)add('med','لا يوجد بند فسخ أو إنهاء مطابق للصياغة المتوقعة. قد يكون موجودا بصياغة مختلفة.','');
+  if(!x.fm)add('med','لا يوجد بند قوة قاهرة مطابق للصياغة المتوقعة.','');
+  if(!x.advance)add('low','لا توجد دفعة مقدمة مذكورة.','');
+  if(x.perf&&num(x.perf.val)>5)add('med','ضمان حسن التنفيذ '+x.perf.val+' أعلى من المعتاد 5%.',x.perf.src)}
+ if(type=='مناقصة'){
+  if(x.deadline){const d=Math.ceil((new Date(x.deadline.val)-new Date(new Date().toISOString().slice(0,10)))/864e5);
+   add(d<0?'high':d<=14?'med':'low',d<0?'انتهى موعد تقديم العطاءات منذ '+(-d)+' يوم.':'متبقي '+d+' يوم على آخر موعد.',x.deadline.src)}
+  if(x.cancel)add('low','الجهة الطالبة تحتفظ بحق الإلغاء دون أسباب.',x.cancel.src)}
+ return f}
+function analyze(id){const d=all().find(d=>d.id==id),x=extract(d);return{doc:d,x,type:x._type,flags:flags(x,x._type)}}
+// ---------- BOQ ----------
+function cells(l){return l.includes('|')?l.split('|').map(s=>s.trim()):l.includes('\t')?l.split('\t').map(s=>s.trim()):null}
+function parseBOQ(doc){const rows=[];let total=null,hdr=null;
+ for(const l of lines(doc)){const c=cells(l.text);if(!c)continue;const n=c.map(norm);
+  if(/^الاجمالي الكلي/.test(n[0])){const m=n.slice(1).reverse().map(x=>x.match(/(\d[\d,]*(?:\.\d+)?)/)).find(Boolean);if(m)total={v:num(m[1]),src:l.text,page:l.page};continue}
+  if(c.length>=6&&/^\d+$/.test(n[0])&&isFinite(num(n[3]))&&isFinite(num(n[4]))&&isFinite(num(n[5]))){
+   rows.push({no:n[0],desc:c[1],unit:c[2],qty:num(n[3]),rate:num(n[4]),amt:num(n[5]),page:l.page,src:l.text})}
+  else if(c.length>=6&&!hdr)hdr=c}
+ return{rows,total,hdr}}
+function checkBOQ(b){const issues=[];let good=0,stated=0;
+ b.rows.forEach(r=>{const calc=Math.round(r.qty*r.rate*100)/100;stated+=r.amt;good+=calc;
+  if(Math.abs(calc-r.amt)>0.5)issues.push({lvl:'high',row:r.no,t:`بند ${r.no} (${r.desc}): ${fmt(r.qty)} × ${fmt(r.rate)} = ${fmt(calc)} لكن المكتوب ${fmt(r.amt)}. الفرق ${fmt(r.amt-calc)}.`,src:r.src});
+  if(r.qty<=0||r.rate<=0)issues.push({lvl:'high',row:r.no,t:`بند ${r.no}: كمية أو سعر صفر أو سالب.`,src:r.src});
+  if(!r.unit)issues.push({lvl:'med',row:r.no,t:`بند ${r.no}: بدون وحدة.`,src:r.src})});
+ const seen={};b.rows.forEach(r=>{const k=norm(r.desc);if(seen[k])issues.push({lvl:'med',row:r.no,t:`بند ${r.no} مكرر مع بند ${seen[k]} (نفس الوصف).`,src:r.src});seen[k]=r.no});
+ if(b.total){const d=b.total.v-stated;if(Math.abs(d)>0.5)issues.push({lvl:'high',t:`مجموع البنود المكتوبة ${fmt(stated)} لا يساوي الإجمالي الكلي ${fmt(b.total.v)} (فرق ${fmt(d)}).`,src:b.total.src});
+  else if(Math.abs(b.total.v-good)>0.5)issues.push({lvl:'high',t:`الإجمالي الكلي المكتوب ${fmt(b.total.v)} مبني على بنود فيها خطأ. الإجمالي الصحيح بعد التصحيح ${fmt(good)} (فرق ${fmt(b.total.v-good)}).`,src:b.total.src})}
+ else issues.push({lvl:'med',t:'لا يوجد سطر إجمالي كلي للمطابقة.',src:''});
+ return{issues,good,stated}}
+// ---------- search (BM25) ----------
+const STOP=new Set('في من علي الي عن ما هل هو هي كم ماذا هذا هذه التي الذي ان او مع'.split(' '));
+function stem(w){if(w.length>4)w=w.replace(/^(وال|بال|كال|فال|لل|ال)/,'');if(w.length>4)w=w.replace(/(ات|ون|ين|ها|ه)$/,'');return w}
+function chunks(){const out=[];all().forEach(d=>d.pages.forEach((p,i)=>p.split(/\n\s*\n/).forEach(b=>{if(b.trim())out.push({d,page:i+1,text:b.trim(),t:tok(b)})})));return out}
+function search(q,k=4){const C=chunks(),qt=[...new Set(tok(q))];if(!qt.length)return[];
+ const N=C.length,avg=C.reduce((a,c)=>a+c.t.length,0)/N,df={};qt.forEach(w=>df[w]=C.filter(c=>c.t.includes(w)).length);
+ return C.map(c=>{let s=0;qt.forEach(w=>{const f=c.t.filter(x=>x==w).length;if(f){const idf=Math.log(1+(N-df[w]+.5)/(df[w]+.5));s+=idf*f*2.5/(f+1.5*(.25+.75*c.t.length/avg))}});return{c,s}}).filter(x=>x.s>0).sort((a,b)=>b.s-a.s).slice(0,k)}
+// ---------- UI ----------
+const LV={high:['عالي','#c62828'],med:['متوسط','#e65100'],low:['معلومة','#2e7d32']};
+function optList(types){return all().filter(d=>!types||types.includes(classify(d))).map(d=>`<option value="${d.id}">${esc(d.name)}</option>`).join('')}
+function viewDoc(){const el=$('#docsel');const id=el.value;if(!id){$('#docout').innerHTML='';return}
+ const a=analyze(id);let h=`<div class="card"><b>النوع المتعرف عليه:</b> ${a.type} ${a.x._proj?` · المشروع ${a.x._proj}`:''}</div>`;
+ const rows=RULES.filter(r=>a.x[r.k]).map(r=>`<tr><td>${r.label}</td><td><b>${esc(a.x[r.k].val)}</b></td><td class="src" dir="auto">ص${a.x[r.k].page}: ${esc(a.x[r.k].src)}</td></tr>`).join('');
+ h+=`<div class="card"><h3>البيانات المستخرجة</h3>${rows?`<table>${rows}</table>`:'لم يُعثر على بنود بالصياغات المتوقعة.'}</div>`;
+ h+=`<div class="card"><h3>ملاحظات المخاطر (${a.flags.length})</h3>${a.flags.map(flagHtml).join('')||'لا ملاحظات.'}</div>`;h+=expBar("()=>docReport('"+id+"')")+`<div class="card"><button class="go" style="background:#2e7d32" onclick="aiExplain('${id}')">اقرأ المستند بالذكاء الاصطناعي</button></div>`;$('#docout').innerHTML=h}
+function viewCompare(){const ids=all().filter(d=>['عقد','مناقصة'].includes(classify(d))).map(d=>d.id);
+ const X=ids.map(analyze);const keys=RULES.filter(r=>X.some(a=>a.x[r.k]));
+ let h='<table><tr><th>البند</th>'+X.map(a=>`<th>${esc(a.doc.name.split(' - ').slice(-1)[0])}<br><small>${a.type}</small></th>`).join('')+'</tr>';
+ keys.forEach(r=>{h+=`<tr><td>${r.label}</td>`+X.map(a=>`<td>${a.x[r.k]?esc(a.x[r.k].val):'<span style="color:#c62828">غير موجود</span>'}</td>`).join('')+'</tr>'});$('#cmp').innerHTML=h+'</table>'}
+function viewBOQ(){const id=$('#boqsel').value;if(!id){$('#boqout').innerHTML='';return}
+ const d=all().find(d=>d.id==id),b=parseBOQ(d);if(!b.rows.length){$('#boqout').innerHTML='<div class="card">لم أجد صفوف جدول كميات بالصيغة المتوقعة (بند | الوصف | الوحدة | الكمية | سعر الوحدة | الإجمالي). ملفات Excel وPDF تحتاج تطوير.</div>';return}
+ const c=checkBOQ(b),bad=new Set(c.issues.filter(i=>i.row).map(i=>i.row));
+ let h='<div class="card"><table><tr><th>بند</th><th>الوصف</th><th>وحدة</th><th>كمية</th><th>سعر</th><th>مكتوب</th><th>محسوب</th></tr>'+b.rows.map(r=>`<tr class="${bad.has(r.no)?'bad':''}"><td>${r.no}</td><td>${esc(r.desc)}</td><td>${esc(r.unit)}</td><td>${fmt(r.qty)}</td><td>${fmt(r.rate)}</td><td>${fmt(r.amt)}</td><td>${fmt(r.qty*r.rate)}</td></tr>`).join('')+`<tr><td colspan="5"><b>الإجمالي</b></td><td><b>${fmt(c.stated)}</b></td><td><b>${fmt(c.good)}</b></td></tr></table></div>`;
+ h+=`<div class="card"><h3>نتيجة الفحص (${c.issues.length})</h3>${c.issues.map(flagHtml).join('')||'<div class="fl" style="border-right:4px solid #2e7d32">كل البنود سليمة حسابيا.</div>'}</div>`;h+=expBar("()=>boqReport('"+id+"')");$('#boqout').innerHTML=h}
+function doSearch(){const q=$('#q').value;const r=search(q);$('#sres').innerHTML=r.length?r.map((x,i)=>`<div class="card"><b>[${i+1}] ${esc(x.c.d.name)}</b> · صفحة ${x.c.page}<div class="snip">${esc(x.c.text)}</div></div>`).join(''):'<div class="card">لا نتيجة في المستندات المتاحة.</div>'}
+function tab(n){document.querySelectorAll('.pane').forEach(p=>p.hidden=p.id!='p'+n);document.querySelectorAll('.tb button').forEach((b,i)=>b.classList.toggle('on',i==n))}
+async function upload(inp){const st=$('#ust');for(const f of inp.files){try{st.textContent='جاري قراءة '+f.name+' ...';const r=await readFile(f,m=>st.textContent=f.name+' - '+m);
+ USER.push({id:'U'+(USER.length+1),name:f.name+' (مرفوع)',pages:r.pages,ocr:r.ocr});st.textContent='تمت قراءة '+f.name+(r.ocr?' بالـOCR. راجع الأرقام.':'')+' ('+r.pages.length+' صفحة/ورقة). اختره من القائمة.'}catch(e){console.warn(e);st.textContent='تعذرت قراءة '+f.name+': '+e.message}}
+ inp.value='';refresh()}
+function refresh(){try{drawDocs();drawDecide()}catch(e){}$('#docsel').innerHTML='<option value="">اختر مستندا</option>'+optList(['عقد','مناقصة','غير مصنف','تقرير','خطاب']);$('#boqsel').innerHTML='<option value="">اختر جدول كميات</option>'+optList(['جدول كميات','غير مصنف']);viewCompare();viewDoc();viewBOQ()}
+window.onload=()=>{refresh();tab(0);const h=new URLSearchParams(location.hash.slice(1));if(h.get('doc')){$('#docsel').value=h.get('doc');viewDoc()}if(h.get('boq')){$('#boqsel').value=h.get('boq');viewBOQ()}if(h.get('tab'))tab(+h.get('tab'));
+ if(location.hash=='#selftest'){const out={};all().forEach(d=>out[d.id]=analyze(d.id).type);const c=checkBOQ(parseBOQ(DOCS[2]));
+  document.body.innerHTML='<pre id="st">'+JSON.stringify({types:out,boq:c,pen:analyze('D1').flags.map(f=>f.t),tender:analyze('D2').flags.map(f=>f.t),s1:search('ما غرامة التأخير في العقد').map(x=>x.c.d.id+':'+x.c.page),s2:search('متى آخر موعد لتقديم العطاءات').map(x=>x.c.d.id+':'+x.c.page),s3:search('مدة الصيانة').map(x=>x.c.d.id+':'+x.c.page)},null,1)+'</pre>'}}
+// ---- file readers: every reader returns {pages:[text], ocr:boolean, note?:string}
+const BIDI=/[\u200e\u200f\u202a-\u202e\u2066-\u2069\u061c]/g;
+function clean(t){return t.replace(BIDI,'').replace(/[ \t\u00a0]+/g,' ').replace(/(\d{1,2})-(\d{1,2})-(20\d\d)/g,(m,d,mo,y)=>y+'-'+mo.padStart(2,'0')+'-'+d.padStart(2,'0')).replace(/%\s*(\d+(?:\.\d+)?)/g,'$1%').trim()}
+const isAr=s=>(s.match(/[\u0600-\u06FF]/g)||[]).length>s.length/3;
+async function readXlsx(buf){const wb=XLSX.read(buf,{type:'array'});
+ return{pages:wb.SheetNames.map(n=>{const rows=XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:false,defval:''});
+  return '['+n+']\n'+rows.filter(r=>r.some(c=>String(c).trim()!=='')).map(r=>{const a=r.map(c=>String(c).trim());while(a.length&&a[a.length-1]==='')a.pop();return a.length>1?a.join(' | '):a.join('')}).join('\n')}),ocr:false}}
+async function readDocx(buf){const z=await JSZip.loadAsync(buf);const xml=await z.file('word/document.xml').async('string');
+ const d=new DOMParser().parseFromString(xml,'application/xml');const W='http://schemas.openxmlformats.org/wordprocessingml/2006/main';
+ const ptxt=p=>{let s='';p.querySelectorAll?0:0;for(const e of p.getElementsByTagNameNS(W,'*')){if(e.localName=='t')s+=e.textContent;else if(e.localName=='tab')s+=' ';}return s};
+ const pages=[[]];const body=d.getElementsByTagNameNS(W,'body')[0];
+ for(const ch of body.children){
+  if(ch.localName=='p'){const hasBr=[...ch.getElementsByTagNameNS(W,'br')].some(b=>b.getAttributeNS(W,'type')=='page');const t=ptxt(ch).trim();if(t)pages[pages.length-1].push(t);if(hasBr)pages.push([])}
+  else if(ch.localName=='tbl'){for(const tr of ch.getElementsByTagNameNS(W,'tr')){const cells=[...tr.children].filter(c=>c.localName=='tc').map(tc=>[...tc.getElementsByTagNameNS(W,'p')].map(ptxt).join(' ').trim());pages[pages.length-1].push(cells.join(' | '))}}}
+ return{pages:pages.filter(p=>p.length).map(p=>p.join('\n')),ocr:false}}
+function lineText(items){ // items on one visual line. Letters come as presentation forms in visual order: normalise, sort right-to-left, then restore left-to-right runs (numbers, codes)
+ items=items.map(i=>({...i,str:i.str.normalize('NFKC')})).filter(i=>i.str!=='');
+ const ar=isAr(items.map(i=>i.str).join(''));items=items.slice().sort((a,b)=>ar?b.x-a.x:a.x-b.x);
+ if(ar){const ltr=s=>s.trim()&&!/[\u0600-\u06FF]/.test(s)&&!/^[\s.,:;،؛]+$/.test(s),ws=s=>!s.trim();const o=[];let k=0;while(k<items.length){if(ltr(items[k].str)){let e=k,last=k;while(e<items.length&&(ltr(items[e].str)||ws(items[e].str))){if(ltr(items[e].str))last=e;e++}const g=items.slice(k,last+1).filter(i=>!ws(i.str)).sort((a,b)=>a.x-b.x);g.ltr=1;o.push(...g);k=last+1}else o.push(items[k++])}items=o}
+ let out='',prev=null;
+ for(const it of items){if(prev){const gap=ar?(Math.abs(prev.x-(it.x+it.w))):(it.x-(prev.x+prev.w));const nl=/^[\d.,\/:%\-]/.test(it.str)&&/[\d.,\/:%\-]$/.test(prev.str);out+=gap>it.h*1.6&&!nl?' | ':(gap>it.h*0.3&&!nl&&!/^\s/.test(it.str)&&!/\s$/.test(prev.str)?' ':'')}out+=it.str;prev=it}
+ return out.replace(/(\d)\s*([\-\/,.:])\s*(?=\d)/g,'$1$2').replace(/ +/g,' ')}
+async function pdfPageText(pg){const tc=await pg.getTextContent();const items=tc.items.filter(i=>i.str!==undefined).map(i=>({str:i.str,x:i.transform[4],y:i.transform[5],w:i.width,h:Math.abs(i.transform[3])||10}));
+ const rows=[];items.sort((a,b)=>b.y-a.y);for(const it of items){const r=rows.find(r=>Math.abs(r.y-it.y)<it.h*.5);if(r)r.items.push(it);else rows.push({y:it.y,items:[it]})}
+ return rows.map(r=>lineText(r.items)).filter(s=>s.trim()).join('\n')}
+async function ocrCanvas(cv,prog){const w=await Tesseract.createWorker((window.OCRLANG||'ara'),1,{workerPath:'./worker.min.js',corePath:'./',langPath:'./',gzip:true,workerBlobURL:false,logger:m=>prog&&m.status=='recognizing text'&&prog(m.progress)});
+ const r=await w.recognize(cv);await w.terminate();return r.data.text}
+async function readPdf(buf,prog){pdfjsLib.GlobalWorkerOptions.workerSrc='./pdf.worker.min.js';
+ const pdf=await pdfjsLib.getDocument({data:buf}).promise;const pages=[];let ocr=false;
+ for(let i=1;i<=pdf.numPages;i++){const pg=await pdf.getPage(i);let t=await pdfPageText(pg);
+  if(t.replace(/\s/g,'').length<20){ // no text layer: scanned page -> OCR
+   const vp=pg.getViewport({scale:3});const cv=document.createElement('canvas');cv.width=vp.width;cv.height=vp.height;
+   await pg.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise;t=await ocrCanvas(cv,p=>prog&&prog('OCR صفحة '+i+': '+Math.round(p*100)+'%'));ocr=true}
+  pages.push(t)}
+ return{pages,ocr}}
+async function readImage(file,prog){const bmp=await createImageBitmap(file);const cv=document.createElement('canvas');cv.width=bmp.width;cv.height=bmp.height;cv.getContext('2d').drawImage(bmp,0,0);
+ return{pages:[await ocrCanvas(cv,p=>prog&&prog('OCR: '+Math.round(p*100)+'%'))],ocr:true}}
+async function readFile(f,prog){const n=f.name.toLowerCase();let r;
+ if(/\.(xlsx|xlsm|xls)$/.test(n))r=await readXlsx(await f.arrayBuffer());
+ else if(/\.docx$/.test(n))r=await readDocx(await f.arrayBuffer());
+ else if(/\.pdf$/.test(n))r=await readPdf(await f.arrayBuffer(),prog);
+ else if(/\.(png|jpe?g|bmp|webp)$/.test(n))r=await readImage(f,prog);
+ else if(/\.(txt|md)$/.test(n))r={pages:(await f.text()).split('\f'),ocr:false};
+ else if(/\.csv$/.test(n)){const t=await f.text();r={pages:[t.split(/\r?\n/).map(l=>{const o=[];let c='',q=0;for(const ch of l){if(ch=='"')q=!q;else if(ch==','&&!q){o.push(c);c=''}else c+=ch}o.push(c);return o.join(' | ')}).join('\n')],ocr:false}}
+ else if(/\.doc$/.test(n))throw new Error('ملف doc القديم غير مدعوم. احفظه docx.');
+ else throw new Error('صيغة غير مدعومة: '+f.name);
+ r.pages=r.pages.map(clean2);return r}
+const clean2=t=>t.split('\n').map(clean).join('\n');
+// ---- report model -> PDF (print) / Excel / Word, all RTL
+function docReport(id){const a=analyze(id);return{title:'تقرير تحليل: '+a.doc.name,sub:'النوع: '+a.type+(a.x._proj?' · المشروع '+a.x._proj:'')+(a.doc.ocr?' · المصدر ممسوح ضوئيا (OCR) فراجع الأرقام':''),
+ sections:[{h:'البيانات المستخرجة',head:['البند','القيمة','المصدر'],rows:RULES.filter(r=>a.x[r.k]).map(r=>[r.label,a.x[r.k].val,'ص'+a.x[r.k].page+': '+a.x[r.k].src])},
+ {h:'ملاحظات المخاطر',head:['المستوى','الملاحظة','المصدر'],rows:a.flags.map(f=>[LV[f.lvl][0],f.t,f.src||''])}]}}
+function boqReport(id){const d=all().find(d=>d.id==id),b=parseBOQ(d),c=checkBOQ(b);
+ return{title:'تقرير فحص جدول الكميات: '+d.name,sub:'الإجمالي المكتوب '+fmt(c.stated)+' · الإجمالي المحسوب '+fmt(c.good)+(d.ocr?' · المصدر OCR فراجع الأرقام':''),
+ sections:[{h:'البنود',head:['بند','الوصف','الوحدة','الكمية','سعر الوحدة','المكتوب','المحسوب','الفرق'],rows:b.rows.map(r=>[r.no,r.desc,r.unit,fmt(r.qty),fmt(r.rate),fmt(r.amt),fmt(r.qty*r.rate),fmt(r.amt-r.qty*r.rate)])},
+ {h:'نتيجة الفحص',head:['المستوى','الملاحظة','المصدر'],rows:c.issues.map(f=>[LV[f.lvl][0],f.t,f.src||''])}]}}
+const NOTE='نموذج تجريبي. النتائج من قواعد ثابتة وتحتاج مراجعة بشرية قبل أي قرار.';
+function reportHTML(r){return `<!doctype html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><title>${esc(r.title)}</title><style>body{font-family:'Noto Naskh Arabic',Tahoma,Arial,sans-serif;margin:24px;color:#111}h1{font-size:20px;margin:0 0 4px}h2{font-size:16px;margin:18px 0 6px}.sub{color:#555;font-size:13px}table{border-collapse:collapse;width:100%;font-size:12px}th,td{border:1px solid #999;padding:4px 6px;text-align:right;vertical-align:top}th{background:#e8edf2}.n{margin-top:18px;font-size:11px;color:#666}</style></head><body><h1>${esc(r.title)}</h1><div class="sub">${esc(r.sub)}</div>${r.sections.map(s=>`<h2>${esc(s.h)}</h2>${s.rows.length?`<table><tr>${s.head.map(h=>`<th>${esc(h)}</th>`).join('')}</tr>${s.rows.map(x=>`<tr>${x.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</table>`:'<div>لا شيء.</div>'}`).join('')}<div class="n">${NOTE}</div></body></html>`}
+function exportPDF(r){const w=window.open('','_blank');if(!w){alert('اسمح بالنوافذ المنبثقة ثم أعد المحاولة');return}w.document.write(reportHTML(r));w.document.close();w.onload=()=>w.print();setTimeout(()=>{try{w.print()}catch(e){}},600)}
+function dl(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
+function exportXLSX(r,name){const aoa=[[r.title],[r.sub],[]];r.sections.forEach(s=>{aoa.push([s.h],s.head,...s.rows.map(r=>r.map(c=>/^-?\d[\d,]*(\.\d+)?$/.test(c)&&!/^0\d/.test(c)?Number(c.replace(/,/g,'')):c)),[])});aoa.push([NOTE]);
+ const ws=XLSX.utils.aoa_to_sheet(aoa);ws['!cols']=[{wch:26},{wch:50},{wch:50},{wch:12},{wch:14},{wch:14},{wch:14},{wch:12}];
+ const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'التقرير');wb.Workbook={Views:[{RTL:true}]};
+ dl(new Blob([XLSX.write(wb,{bookType:'xlsx',type:'array'})],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),name+'.xlsx')}
+const X=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+function wp(t,o={}){return `<w:p><w:pPr><w:bidi/>${o.after?'<w:spacing w:after="'+o.after+'"/>':''}</w:pPr><w:r><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/>${o.b?'<w:b/><w:bCs/>':''}<w:rtl/><w:sz w:val="${o.sz||22}"/><w:szCs w:val="${o.sz||22}"/></w:rPr><w:t xml:space="preserve">${X(t)}</w:t></w:r></w:p>`}
+async function exportDOCX(r,name){let b=wp(r.title,{b:1,sz:32,after:80})+wp(r.sub,{sz:20,after:160});
+ r.sections.forEach(s=>{b+=wp(s.h,{b:1,sz:26,after:80});if(!s.rows.length){b+=wp('لا شيء.');return}
+  const bd='<w:tblBorders>'+['top','left','bottom','right','insideH','insideV'].map(k=>`<w:${k} w:val="single" w:sz="4" w:space="0" w:color="999999"/>`).join('')+'</w:tblBorders>';
+  b+=`<w:tbl><w:tblPr><w:tblW w:w="5000" w:type="pct"/><w:bidiVisual/>${bd}</w:tblPr>`+[s.head,...s.rows].map((row,i)=>`<w:tr>${row.map(c=>`<w:tc><w:tcPr>${i==0?'<w:shd w:val="clear" w:color="auto" w:fill="E8EDF2"/>':''}</w:tcPr>${wp(c,{b:i==0,sz:20})}</w:tc>`).join('')}</w:tr>`).join('')+'</w:tbl>'+wp('',{after:120})});
+ b+=wp(NOTE,{sz:18});
+ const z=new JSZip();z.file('[Content_Types].xml','<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>');
+ z.file('_rels/.rels','<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>');
+ z.file('word/document.xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'+b+'<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1000" w:right="1000" w:bottom="1000" w:left="1000" w:header="708" w:footer="708" w:gutter="0"/><w:bidi/></w:sectPr></w:body></w:document>');
+ dl(await z.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'}),name+'.docx')}
+let CUR=null;function exp(kind,fn){const r=fn();if(kind=='pdf')exportPDF(r);else if(kind=='xlsx')exportXLSX(r,'BG-report');else exportDOCX(r,'BG-report')}
+const expBar=fn=>`<div class="card"><b>تصدير:</b> <button class="go" onclick="exp('pdf',${fn})">PDF</button> <button class="go" onclick="exp('xlsx',${fn})">Excel</button> <button class="go" onclick="exp('docx',${fn})">Word</button></div>`;
+// ---- optional AI layer (Gemini free tier). Key stays in this browser only. Dummy documents only on the free key.
+const AIM='gemini-3.5-flash-lite';
+const aiKey=()=>localStorage.getItem('bg_key')||'';
+function saveKey(){const k=$('#akey').value.trim();if(!/^(AIza|AQ\.)/.test(k)){$('#ast').textContent='المفتاح لازم يبدأ بـ AIza أو AQ.';return}localStorage.setItem('bg_key',k);$('#akey').value='';$('#ast').textContent='تم حفظ المفتاح على هذا الجهاز فقط.'}
+async function aiAsk(prompt){const k=aiKey();if(!k)throw new Error('nokey');
+ let last;for(let t=0;t<3;t++){try{const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+AIM+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':k},body:JSON.stringify({contents:[{parts:[{text:prompt+(window.UILANG=='en'?'\n\nIMPORTANT: Write your answer in English only (this overrides any earlier instruction about language).':'')}]}],generationConfig:{temperature:0.1}})});
+  const j=await r.json();if(r.ok){const tx=(((j.candidates||[])[0]||{}).content||{}).parts;if(tx&&tx.length)return tx.map(p=>p.text||'').join('');throw new Error('empty')}
+  console.warn('AI error',r.status,JSON.stringify(j).slice(0,300));last=r.status;if(![429,500,503].includes(r.status))break}catch(e){console.warn('AI exc',e);last=e.message}
+  await new Promise(s=>setTimeout(s,1600))}
+ throw new Error('fail:'+last)}
+const AIERR=e=>e.message=='nokey'?'ضع مفتاح Gemini المجاني في تبويب الحالة أولا.':'الخدمة مشغولة أو المفتاح غير صالح. جرب بعد دقيقة.';
+const GUARD='أنت BG، مساعد لتحليل مستندات شركات المقاولات. أجب بالعربية فقط من المقاطع المعطاة، ولا تضف معلومة غير موجودة فيها. بعد كل معلومة اذكر المصدر بين قوسين بصيغة [اسم المستند، صفحة n]. لو الإجابة غير موجودة في المقاطع قل: لم أجد ذلك في المستندات. لا تحسب أرقاما من عندك.';
+async function aiSearch(){const q=$('#q').value.trim();if(!q)return;const box=$('#sres');if(!$('#okdummy').checked){box.innerHTML='<div class="card">أكد أن المستندات وهمية أولا (المربع تحت).</div>';return}
+ const r=search(q,5);if(!r.length){box.innerHTML='<div class="card">لا نتيجة في المستندات المتاحة.</div>';return}
+ box.innerHTML='<div class="card">BG بيفكر...</div>';
+ const ctx=r.map((x,i)=>`[مقطع ${i+1}: ${x.c.d.name}، صفحة ${x.c.page}]\n${x.c.text}`).join('\n\n');
+ try{const a=await aiAsk(GUARD+'\n\nالمقاطع:\n'+ctx+'\n\nالسؤال: '+q);box.innerHTML=`<div class="card"><h3>إجابة BG (مولّدة بالذكاء الاصطناعي، راجعها)</h3><div class="snip">${esc(a)}</div></div>`+r.map((x,i)=>`<div class="card"><b>[${i+1}] ${esc(x.c.d.name)}</b> · صفحة ${x.c.page}<div class="snip">${esc(x.c.text)}</div></div>`).join('')}catch(e){box.innerHTML=`<div class="card">${AIERR(e)}</div>`;doSearch()}}
+async function aiExplain(id){const out=$('#aiout');if(!$('#okdummy').checked){out.innerHTML='<div class="card">أكد أن المستندات وهمية أولا (تبويب الحالة).</div>';return}
+ const a=analyze(id);out.innerHTML='<div class="card">BG بيقرا المستند...</div>';
+ const txt=a.doc.pages.map((p,i)=>`[صفحة ${i+1}]\n${p}`).join('\n\n').slice(0,14000);
+ const found=RULES.filter(r=>a.x[r.k]).map(r=>r.label+': '+a.x[r.k].val).join('\n');
+ try{const t=await aiAsk(GUARD+'\n\nنص المستند ('+a.doc.name+'):\n'+txt+'\n\nالبنود التي استخرجتها القواعد:\n'+found+'\n\nالمطلوب: (1) لخص أهم الالتزامات والمواعيد والمبالغ. (2) اذكر أي شروط غير معتادة أو مخاطر، مع المصدر. (3) اذكر أي بند مهم لم تجده، دون تخمين.');out.innerHTML=`<div class="card"><h3>قراءة BG بالذكاء الاصطناعي (راجعها)</h3><div class="snip">${esc(t)}</div></div>`}catch(e){out.innerHTML=`<div class="card">${AIERR(e)}</div>`}}
+// ---- English support. These definitions replace the Arabic-only versions above (declared later, so they win).
+const TX=(en,ar,e)=>e?en:ar;
+const LVT={high:['عالي','High'],med:['متوسط','Medium'],low:['معلومة','Info']};
+const lvl=(l,e)=>LVT[l][e?1:0];
+function flags(x,type){const e=x._en,f=[];const add=(l,ar,en,src)=>f.push({lvl:l,t:TX(en,ar,e),src:src||''});
+ const p=x.penalty,c=x.cap;
+ if(p&&!c)add('high','غرامة التأخير بدون حد أقصى. الغرامة قد تتراكم بلا سقف ('+p.val+').','Delay damages have no cap, so they can keep accumulating ('+p.val+').',p.src);
+ if(p&&c&&num(c.val)>10)add('med','سقف الغرامة '+c.val+' أعلى من 10%، راجع المبلغ.','Damages cap '+c.val+' is above 10%. Check the amount.',c.src);
+ if(p){const u=p.raw[2]||'';const w=p.raw[1]*(/يوم|day/.test(u)?7:/شهر|month/.test(u)?1/4.3:1);if(w>=1&&!c)add('high','نسبة الغرامة الأسبوعية '+(Math.round(w*100)/100)+'% عالية.','Weekly damages rate of '+(Math.round(w*100)/100)+'% is high.',p.src)}
+ if(type=='عقد'){
+  if(!x.arb)add('med','لا يوجد نص تحكيم واضح (لم يُعثر عليه في الصياغة المتوقعة).','No clear arbitration clause found in the expected wording.');
+  if(!x.terminate)add('med','لا يوجد بند فسخ أو إنهاء مطابق للصياغة المتوقعة. قد يكون موجودا بصياغة مختلفة.','No termination clause found in the expected wording. It may exist in other words.');
+  if(!x.fm)add('med','لا يوجد بند قوة قاهرة مطابق للصياغة المتوقعة.','No force majeure clause found in the expected wording.');
+  if(!x.advance)add('low','لا توجد دفعة مقدمة مذكورة.','No advance payment mentioned.');
+  if(x.perf&&num(x.perf.val)>5)add('med','ضمان حسن التنفيذ '+x.perf.val+' أعلى من المعتاد 5%.','Performance bond '+x.perf.val+' is above the usual 5%.',x.perf.src)}
+ if(type=='مناقصة'){
+  if(x.deadline){const d=Math.ceil((new Date(x.deadline.val)-new Date(new Date().toISOString().slice(0,10)))/864e5);
+   add(d<0?'high':d<=14?'med':'low',d<0?'انتهى موعد تقديم العطاءات منذ '+(-d)+' يوم.':'متبقي '+d+' يوم على آخر موعد.',d<0?'The bid deadline passed '+(-d)+' days ago.':d+' days left until the deadline.',x.deadline.src)}
+  if(x.cancel)add('low','الجهة الطالبة تحتفظ بحق الإلغاء دون أسباب.','The employer keeps the right to cancel or reject.',x.cancel.src)}
+ return f}
+function parseBOQ(doc){const rows=[],en=isEn(doc);let total=null,hdr=null;
+ for(const l of lines(doc)){const c=cells(l.text);if(!c)continue;const n=c.map(norm);
+  if(/^(الاجمالي الكلي|grand total|total\b)/.test(n[0])){const m=n.slice(1).reverse().map(x=>x.match(/(\d[\d,]*(?:\.\d+)?)/)).find(Boolean);if(m)total={v:num(m[1]),src:l.text,page:l.page};continue}
+  if(c.length>=6&&/^\d+$/.test(n[0])&&isFinite(num(n[3]))&&isFinite(num(n[4]))&&isFinite(num(n[5])))rows.push({no:n[0],desc:c[1],unit:c[2],qty:num(n[3]),rate:num(n[4]),amt:num(n[5]),page:l.page,src:l.text});
+  else if(c.length>=6&&!hdr)hdr=c}
+ return{rows,total,hdr,en}}
+function checkBOQ(b){const e=b.en,issues=[];let good=0,stated=0;const I=(lv,row,ar,en,src)=>issues.push({lvl:lv,row,t:TX(en,ar,e),src});
+ b.rows.forEach(r=>{const calc=Math.round(r.qty*r.rate*100)/100;stated+=r.amt;good+=calc;
+  if(Math.abs(calc-r.amt)>0.5)I('high',r.no,`بند ${r.no} (${r.desc}): ${fmt(r.qty)} × ${fmt(r.rate)} = ${fmt(calc)} لكن المكتوب ${fmt(r.amt)}. الفرق ${fmt(r.amt-calc)}.`,`Item ${r.no} (${r.desc}): ${fmt(r.qty)} × ${fmt(r.rate)} = ${fmt(calc)} but written ${fmt(r.amt)}. Difference ${fmt(r.amt-calc)}.`,r.src);
+  if(r.qty<=0||r.rate<=0)I('high',r.no,`بند ${r.no}: كمية أو سعر صفر أو سالب.`,`Item ${r.no}: zero or negative quantity or rate.`,r.src);
+  if(!r.unit)I('med',r.no,`بند ${r.no}: بدون وحدة.`,`Item ${r.no}: no unit.`,r.src)});
+ const seen={};b.rows.forEach(r=>{const k=norm(r.desc);if(seen[k])I('med',r.no,`بند ${r.no} مكرر مع بند ${seen[k]} (نفس الوصف).`,`Item ${r.no} repeats item ${seen[k]} (same description).`,r.src);seen[k]=r.no});
+ if(b.total){const d=b.total.v-stated;if(Math.abs(d)>0.5)I('high',0,`مجموع البنود المكتوبة ${fmt(stated)} لا يساوي الإجمالي الكلي ${fmt(b.total.v)} (فرق ${fmt(d)}).`,`Sum of written item amounts ${fmt(stated)} does not equal the stated total ${fmt(b.total.v)} (difference ${fmt(d)}).`,b.total.src);
+  else if(Math.abs(b.total.v-good)>0.5)I('high',0,`الإجمالي الكلي المكتوب ${fmt(b.total.v)} مبني على بنود فيها خطأ. الإجمالي الصحيح بعد التصحيح ${fmt(good)} (فرق ${fmt(b.total.v-good)}).`,`The stated total ${fmt(b.total.v)} is built on items with errors. The corrected total is ${fmt(good)} (difference ${fmt(b.total.v-good)}).`,b.total.src)}
+ else I('med',0,'لا يوجد سطر إجمالي كلي للمطابقة.','No total line to reconcile against.','');
+ issues.forEach(i=>{if(!i.row)delete i.row});return{issues,good,stated}}
+const flagHtml=(f,e)=>{const col={high:'#c62828',med:'#e65100',low:'#2e7d32'}[f.lvl];return `<div class="fl" style="border-right:4px solid ${col}"><b style="color:${col}">${lvl(f.lvl,e)}</b> ${esc(f.t)}${f.src?`<div class="src">${TX('Source','المصدر',e)}: <span dir="auto">${esc(f.src)}</span></div>`:''}</div>`};
+function viewDoc(){const id=$('#docsel').value;if(!id){$('#docout').innerHTML='';return}
+ const a=analyze(id),e=a.x._en;let h=`<div class="card"><b>النوع المتعرف عليه:</b> ${a.type} ${a.x._proj?` · المشروع ${a.x._proj}`:''}${e?' · English':''}${a.doc.ocr?'<br><b style="color:#c62828">المستند ممسوح ضوئيا (OCR): راجع الأرقام والنسب يدويا.</b>':''}</div>`;
+ const rows=RULES.filter(r=>a.x[r.k]).map(r=>`<tr><td>${e?r.lab:r.label}</td><td dir="auto"><b>${esc(a.x[r.k].val)}</b></td><td class="src" dir="auto">p${a.x[r.k].page}: ${esc(a.x[r.k].src)}</td></tr>`).join('');
+ h+=`<div class="card"><h3>البيانات المستخرجة</h3>${rows?`<table>${rows}</table>`:'لم يُعثر على بنود بالصياغات المتوقعة.'}</div>`;
+ h+=`<div class="card"><h3>ملاحظات المخاطر (${a.flags.length})</h3>${a.flags.map(f=>flagHtml(f,e)).join('')||'لا ملاحظات.'}</div>`;
+ h+=expBar("()=>docReport('"+id+"')")+`<div class="card"><button class="go" style="background:#2e7d32" onclick="aiExplain('${id}')">اقرأ المستند بالذكاء الاصطناعي</button></div>`;$('#docout').innerHTML=h}
+function viewCompare(){const ids=all().filter(d=>['عقد','مناقصة'].includes(classify(d))).map(d=>d.id);
+ const X=ids.map(analyze);const keys=RULES.filter(r=>X.some(a=>a.x[r.k]));
+ let h='<table><tr><th>البند</th>'+X.map(a=>`<th>${esc(a.doc.name.split(' - ').slice(-1)[0])}<br><small>${a.type}</small></th>`).join('')+'</tr>';
+ keys.forEach(r=>{h+=`<tr><td>${r.label}<br><small>${r.lab}</small></td>`+X.map(a=>`<td dir="auto">${a.x[r.k]?esc(a.x[r.k].val):'<span style="color:#c62828">غير موجود</span>'}</td>`).join('')+'</tr>'});$('#cmp').innerHTML=h+'</table>'}
+function viewBOQ(){const id=$('#boqsel').value;if(!id){$('#boqout').innerHTML='';return}
+ const d=all().find(d=>d.id==id),b=parseBOQ(d);if(!b.rows.length){$('#boqout').innerHTML='<div class="card">لم أجد صفوف جدول كميات بالصيغة المتوقعة (بند | الوصف | الوحدة | الكمية | سعر الوحدة | الإجمالي). Item | Description | Unit | Qty | Rate | Amount</div>';return}
+ const c=checkBOQ(b),e=b.en,bad=new Set(c.issues.filter(i=>i.row).map(i=>i.row));
+ let h=(d.ocr?'<div class="card"><b style="color:#c62828">المستند ممسوح ضوئيا (OCR): راجع الأرقام يدويا.</b></div>':'')+'<div class="card"><table><tr><th>بند</th><th>الوصف</th><th>وحدة</th><th>كمية</th><th>سعر</th><th>مكتوب</th><th>محسوب</th></tr>'+b.rows.map(r=>`<tr class="${bad.has(r.no)?'bad':''}"><td>${r.no}</td><td dir="auto">${esc(r.desc)}</td><td>${esc(r.unit)}</td><td>${fmt(r.qty)}</td><td>${fmt(r.rate)}</td><td>${fmt(r.amt)}</td><td>${fmt(r.qty*r.rate)}</td></tr>`).join('')+`<tr><td colspan="5"><b>الإجمالي</b></td><td><b>${fmt(c.stated)}</b></td><td><b>${fmt(c.good)}</b></td></tr></table></div>`;
+ h+=`<div class="card"><h3>نتيجة الفحص (${c.issues.length})</h3>${c.issues.map(f=>flagHtml(f,e)).join('')||'<div class="fl" style="border-right:4px solid #2e7d32">كل البنود سليمة حسابيا.</div>'}</div>`;
+ h+=expBar("()=>boqReport('"+id+"')");$('#boqout').innerHTML=h}
+// reports in the document's own language and direction
+const HD={en:{item:'Item',desc:'Description',unit:'Unit',qty:'Qty',rate:'Rate',written:'Written',calc:'Calculated',diff:'Difference',name:'Item',val:'Value',src:'Source',lvl:'Level',note:'Finding'},
+ ar:{item:'بند',desc:'الوصف',unit:'الوحدة',qty:'الكمية',rate:'سعر الوحدة',written:'المكتوب',calc:'المحسوب',diff:'الفرق',name:'البند',val:'القيمة',src:'المصدر',lvl:'المستوى',note:'الملاحظة'}};
+function docReport(id){const a=analyze(id),e=a.x._en,H=HD[e?'en':'ar'];return{en:e,title:TX('Analysis report: ','تقرير تحليل: ',e)+a.doc.name.replace(' (مرفوع)',e?' (uploaded)':' (مرفوع)'),sub:TX('Type: ','النوع: ',e)+(e?({'عقد':'Contract','مناقصة':'Tender','جدول كميات':'BOQ','عرض سعر':'Quotation','تقرير':'Report','خطاب':'Letter'}[a.type]||a.type):a.type)+(a.x._proj?' · '+a.x._proj:'')+(a.doc.ocr?TX(' · Scanned (OCR): check the numbers',' · المصدر ممسوح ضوئيا (OCR) فراجع الأرقام',e):''),
+ sections:[{h:TX('Extracted data','البيانات المستخرجة',e),head:[H.name,H.val,H.src],rows:RULES.filter(r=>a.x[r.k]).map(r=>[e?r.lab:r.label,a.x[r.k].val,'p'+a.x[r.k].page+': '+a.x[r.k].src])},
+ {h:TX('Risk findings','ملاحظات المخاطر',e),head:[H.lvl,H.note,H.src],rows:a.flags.map(f=>[lvl(f.lvl,e),f.t,f.src||''])}]}}
+function boqReport(id){const d=all().find(d=>d.id==id),b=parseBOQ(d),c=checkBOQ(b),e=b.en,H=HD[e?'en':'ar'];
+ return{en:e,title:TX('BOQ check report: ','تقرير فحص جدول الكميات: ',e)+d.name,sub:TX('Written total ','الإجمالي المكتوب ',e)+fmt(c.stated)+' · '+TX('Calculated total ','الإجمالي المحسوب ',e)+fmt(c.good)+(d.ocr?TX(' · OCR: check the numbers',' · OCR فراجع الأرقام',e):''),
+ sections:[{h:TX('Items','البنود',e),head:[H.item,H.desc,H.unit,H.qty,H.rate,H.written,H.calc,H.diff],rows:b.rows.map(r=>[r.no,r.desc,r.unit,fmt(r.qty),fmt(r.rate),fmt(r.amt),fmt(r.qty*r.rate),fmt(r.amt-r.qty*r.rate)])},
+ {h:TX('Check results','نتيجة الفحص',e),head:[H.lvl,H.note,H.src],rows:c.issues.map(f=>[lvl(f.lvl,e),f.t,f.src||''])}]}}
+const NOTE2=e=>e?'Prototype. Results come from fixed rules and need human review before any decision.':'نموذج تجريبي. النتائج من قواعد ثابتة وتحتاج مراجعة بشرية قبل أي قرار.';
+function reportHTML(r){const dir=r.en?'ltr':'rtl',al=r.en?'left':'right';return `<!doctype html><html dir="${dir}" lang="${r.en?'en':'ar'}"><head><meta charset="utf-8"><title>${esc(r.title)}</title><style>body{font-family:'Noto Naskh Arabic',Tahoma,Arial,sans-serif;margin:24px;color:#111}h1{font-size:20px;margin:0 0 4px}h2{font-size:16px;margin:18px 0 6px}.sub{color:#555;font-size:13px}table{border-collapse:collapse;width:100%;font-size:12px}th,td{border:1px solid #999;padding:4px 6px;text-align:${al};vertical-align:top}th{background:#e8edf2}.n{margin-top:18px;font-size:11px;color:#666}</style></head><body><h1>${esc(r.title)}</h1><div class="sub">${esc(r.sub)}</div>${r.sections.map(s=>`<h2>${esc(s.h)}</h2>${s.rows.length?`<table><tr>${s.head.map(h=>`<th>${esc(h)}</th>`).join('')}</tr>${s.rows.map(x=>`<tr>${x.map(c=>`<td dir="auto">${esc(c)}</td>`).join('')}</tr>`).join('')}</table>`:'<div>-</div>'}`).join('')}<div class="n">${NOTE2(r.en)}</div></body></html>`}
+function exportXLSX(r,name){const aoa=[[r.title],[r.sub],[]];r.sections.forEach(s=>{aoa.push([s.h],s.head,...s.rows.map(x=>x.map(c=>/^-?\d[\d,]*(\.\d+)?$/.test(c)&&!/^0\d/.test(c)?Number(c.replace(/,/g,'')):c)),[])});aoa.push([NOTE2(r.en)]);
+ const ws=XLSX.utils.aoa_to_sheet(aoa);ws['!cols']=[{wch:26},{wch:50},{wch:50},{wch:12},{wch:14},{wch:14},{wch:14},{wch:12}];
+ const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,r.en?'Report':'التقرير');wb.Workbook={Views:[{RTL:!r.en}]};
+ dl(new Blob([XLSX.write(wb,{bookType:'xlsx',type:'array'})],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),name+'.xlsx')}
+function wp(t,o={}){const R=!o.en;return `<w:p><w:pPr>${R?'<w:bidi/>':''}${o.after?'<w:spacing w:after="'+o.after+'"/>':''}</w:pPr><w:r><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/>${o.b?'<w:b/><w:bCs/>':''}${R?'<w:rtl/>':''}<w:sz w:val="${o.sz||22}"/><w:szCs w:val="${o.sz||22}"/></w:rPr><w:t xml:space="preserve">${X(t)}</w:t></w:r></w:p>`}
+async function exportDOCX(r,name){const en=r.en;let b=wp(r.title,{b:1,sz:32,after:80,en})+wp(r.sub,{sz:20,after:160,en});
+ r.sections.forEach(s=>{b+=wp(s.h,{b:1,sz:26,after:80,en});if(!s.rows.length){b+=wp('-',{en});return}
+  const bd='<w:tblBorders>'+['top','left','bottom','right','insideH','insideV'].map(k=>`<w:${k} w:val="single" w:sz="4" w:space="0" w:color="999999"/>`).join('')+'</w:tblBorders>';
+  b+=`<w:tbl><w:tblPr><w:tblW w:w="5000" w:type="pct"/>${en?'':'<w:bidiVisual/>'}${bd}</w:tblPr>`+[s.head,...s.rows].map((row,i)=>`<w:tr>${row.map(c=>`<w:tc><w:tcPr>${i==0?'<w:shd w:val="clear" w:color="auto" w:fill="E8EDF2"/>':''}</w:tcPr>${wp(c,{b:i==0,sz:20,en})}</w:tc>`).join('')}</w:tr>`).join('')+'</w:tbl>'+wp('',{after:120,en})});
+ b+=wp(NOTE2(en),{sz:18,en});
+ const z=new JSZip();z.file('[Content_Types].xml','<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>');
+ z.file('_rels/.rels','<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>');
+ z.file('word/document.xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'+b+'<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1000" w:right="1000" w:bottom="1000" w:left="1000" w:header="708" w:footer="708" w:gutter="0"/>'+(en?'':'<w:bidi/>')+'</w:sectPr></w:body></w:document>');
+ dl(await z.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'}),name+'.docx')}
+// search: English words
+const STOPE=new Set('the of and to is are what in a an for on by be at as with this that which who how when where shall will must'.split(' '));
+function stem(w){if(/^[a-z]+$/.test(w)){if(w.length>5)w=w.replace(/(ing|ed|es)$/,'');else if(w.length>3)w=w.replace(/s$/,'');return w}if(w.length>4)w=w.replace(/^(وال|بال|كال|فال|لل|ال)/,'');if(w.length>4)w=w.replace(/(ات|ون|ين|ها|ه)$/,'');return w}
+const tok=s=>norm(s).split(/[^\u0621-\u064Aa-z0-9%\-]+/).filter(w=>w.length>1&&!STOP.has(w)&&!STOPE.has(w)).map(stem);
+// UI language layer: Arabic is the source language, English is applied on top.
+const UIP=[ // regex patterns for sentences with numbers/names (applied first)
+[/نسبة الغرامة الأسبوعية (\S+) عالية\./,'Weekly damages rate $1 is high.'],[/\((\S+) عن كل (أسبوع|يوم|شهر)\)/,(m,a,b)=>'('+a+' per '+({'أسبوع':'week','يوم':'day','شهر':'month'}[b])+')'],[/متبقي (\d+) يوم على آخر موعد\./,'$1 days left to the deadline.'],[/^مشروع (\S+)$/,'Project $1'],[/^عالي$/,'High'],[/^متوسط$/,'Medium'],[/^معلومة$/,'Info'],
+[/^ص(\d+): ?/,'p$1: '],
+[/^صفحة (\d+)$/,'Page $1'],[/ · صفحة (\d+)/,' · page $1'],
+[/ملاحظات المخاطر \((\d+)\)/,'Risk notes ($1)'],[/نتيجة الفحص \((\d+)\)/,'Check result ($1)'],
+[/ · المشروع (\S+)/,' · Project $1'],
+[/بند (\d+) \((.*?)\): (.*?) × (.*?) = (.*?) لكن المكتوب (.*?)\. الفرق (.*?)\./,'Item $1 (\u2068$2\u2069): $3 × $4 = $5 but written $6. Difference $7.'],
+[/بند (\S+) مكرر مع بند (\S+) \(نفس الوصف\)\./,'Item $1 duplicates item $2 (same description).'],
+[/بند (\S+): بدون وحدة\./,'Item $1: no unit.'],[/بند (\S+): كمية أو سعر صفر أو سالب\./,'Item $1: zero or negative quantity or rate.'],
+[/مجموع البنود المكتوبة (.*?) لا يساوي الإجمالي الكلي (.*?) \(فرق (.*?)\)\./,'Sum of written items $1 does not equal the grand total $2 (difference $3).'],
+[/الإجمالي الكلي المكتوب (.*?) مبني على بنود فيها خطأ\. الإجمالي الصحيح بعد التصحيح (.*?) \(/,'The written grand total $1 is based on items with errors. The corrected total is $2 ('],
+[/غرامة التأخير بدون حد أقصى\. الغرامة قد تتراكم بلا سقف \(/,'Delay damages have no cap. They may accumulate without limit ('],
+[/انتهى موعد تقديم العطاءات منذ (\d+)/,'The tender deadline passed $1 days ago'],[/متبقي (\d+) يوم/,'$1 days left'],
+[/(\d+) يوم على آخر موعد/,'$1 days to the deadline'],
+[/ضمان حسن التنفيذ (\S+) أعلى من المعتاد 5%/,'Performance bond $1 is above the usual 5%'],
+[/تمت قراءة (.*)/,'Read $1'],[/جاري قراءة (.*)/,'Reading $1'],[/تعذرت قراءة (.*)/,'Could not read $1'],
+[/قراءة الجزء (\d+) من (\d+)\.\.\./,'Reading part $1 of $2...'],
+[/^كمية (\S+)$/,'Qty $1'],[/ناقص: (.*)/,'Missing: $1'],[/(\d+) يوم/g,'$1 days'],
+[/(.*?): (\S+) أعلى من السعر المرجعي (\S+) بنسبة (\S+)% \((.*?)\)/,'\u2068$1\u2069: $2 is above the reference price $3 by $4% ($5)'],
+[/(.*?): سعر العرض (\S+) أعلى من سعر جدول الكميات (\S+)/,'\u2068$1\u2069: offer price $2 is above the BOQ rate $3'],
+[/(.*?): كمية العرض (\S+) تختلف عن كمية جدول الكميات (\S+)/,'\u2068$1\u2069: offered quantity $2 differs from BOQ quantity $3'],
+[/(.*?): وحدة العرض \((.*?)\) تختلف عن وحدة المرجع \((.*?)\)، لا مقارنة سعرية/,'\u2068$1\u2069: offer unit ($2) differs from reference unit ($3), no price comparison'],
+[/أقل إجمالي قابل للمقارنة: (\S+) مقابل (\S+) للمورد التالي \((.*?)\)\./,'Lowest comparable total: $1 versus $2 for the next supplier (\u2068$3\u2069).'],
+[/أقل إجمالي قابل للمقارنة: (\S+)/,'Lowest comparable total: $1'],
+[/شروط الدفع: (.*)\./,'Payment terms: $1.'],[/التسليم خلال (\d+) (?:يوم|days)\./,'Delivery within $1 days.'],
+[/العرض ناقص \((.*?)\)\. الإجمالي أعلاه يضيف الأصناف الناقصة بالسعر المرجعي من ملفاتك، فتأكد من توفيرها\./,'The offer is incomplete ($1). The total above adds the missing items at the reference price from your files, so confirm they can be supplied.'],
+[/(.*) بلا سعر مرجعي/,'$1 without a reference price'],[/تنبيهات على هذا العرض: /,'Warnings on this offer: '],
+[/^(.*) \(مرفوع\)$/,'$1 (uploaded)'],
+];
+const UID=[ // phrase dictionary (substring replacement, longest first)
+['اطلب من BG كأنه زميل','Ask BG like a colleague'],['اختر المستندات (أو لا تختار)، ثم اكتب طلبك بحرية: لخّص، اشرح، قارن، اكتب خطابا أو مذكرة أو إيميلا. تقدر تكمل بالمتابعة: "اختصرها" أو "غيّر النبرة".','Pick documents (or none), then write your request freely: summarize, explain, compare, write a letter, memo or email. You can follow up: "make it shorter" or "change the tone".'],
+['نموذج تجريبي. النتائج مبنية على قواعد ثابتة تقرأ صياغات معينة، وكل ملاحظة معها سطر المصدر. راجعها بشريا قبل أي قرار. المستندات هنا وهمية.','Prototype. Results come from fixed rules that read specific wording, and every note shows its source line. Review by a person before any decision. The documents here are dummy.'],
+['تحليل العقود والمناقصات وجداول الكميات · مستندات وهمية','Contracts, tenders and BOQ analysis · dummy documents'],['BG · نموذج تجريبي','BG · Prototype'],
+['ارفع مستندا:','Upload a document:'],['لغة الـOCR للصور والمسح:','OCR language for images and scans:'],['عربي','Arabic'],['صورة','image'],
+['العقود والمناقصات','Contracts & tenders'],['جدول الكميات','BOQ'],['بحث بمصادر','Search with sources'],['الحالة والحماية','Status & security'],['صياغة وفهم','Draft & understand'],['قرار الأسعار','Price decision'],
+['مقارنة الشروط بين العقود والمناقصات','Compare terms across contracts and tenders'],['اسأل: ما غرامة التأخير؟ متى آخر موعد للعطاءات؟','Ask: What is the delay penalty? When is the tender deadline?'],['اسأل BG بالذكاء الاصطناعي','Ask BG with AI'],['بحث','Search'],
+['رسمي مختصر','Formal, short'],['رسمي مفصّل','Formal, detailed'],['ودّي مهني','Friendly professional'],['ملخص تنفيذي للإدارة','Executive summary for management'],
+['اللغة: نفس لغة طلبي','Language: same as my request'],['مثال: اكتب خطاب للمورد نطلب فيه موعد التوريد النهائي بالإشارة للخطاب السابق','Example: write a letter to the supplier asking for the final delivery date, referring to the earlier letter'],
+['أرسل','Send'],['محادثة جديدة','New chat'],
+['مقارنة العروض بجدول الكميات والأسعار المرجعية','Compare offers with the BOQ and reference prices'],['الأسعار المرجعية تؤخذ من ملفاتك فقط (نشرة أسعار، مستخلص، ملف رسمي ترفعه). BG لا يخترع أسعار سوق ولا يبحث في الإنترنت.','Reference prices come from your own files only (price bulletin, payment certificate, an official file you upload). BG does not invent market prices or search the internet.'],
+['حد التنبيه فوق السعر المرجعي %:','Warn when above reference price by %:'],['قارن','Compare'],['بدون جدول كميات','No BOQ'],
+['الذكاء الاصطناعي (اختياري)','Artificial intelligence (optional)'],['النموذج: Gemini من Google، بمفتاح مجاني من AI Studio. المفتاح يتحفظ على جهازك فقط. عند الاستخدام يتبعت لـGoogle المقاطع المطلوبة فقط.','Model: Google Gemini, with a free key from AI Studio. The key is saved on your device only. When used, only the needed passages are sent to Google.'],
+['على المفتاح المجاني: مستندات وهمية فقط.','With the free key: dummy documents only.'],['الخطة المجانية قد تستخدم المحتوى لتحسين منتجات Google. للمستندات الحقيقية لازم خطة مدفوعة بشروط عدم التدريب، وده قرار صاحب الشركة.','The free plan may use content to improve Google products. Real documents need a paid plan with no-training terms, which is the owner\'s decision.'],
+['حفظ المفتاح','Save key'],['أؤكد أن المستندات المستخدمة وهمية','I confirm the documents used are dummy'],
+['إيه اشتغل وإيه محتاج تطوير','What works and what needs development'],['يعمل','Works'],['يحتاج تطوير','Needs development'],['لم يبدأ','Not started'],
+['استخراج بنود العقد والمناقصة (قيمة، مدة، غرامة، سقف، دفعة مقدمة، ضمان، صيانة، تأمين ابتدائي، موعد، تحكيم) مع سطر المصدر','Extract contract and tender terms (value, period, damages, cap, advance, bond, maintenance, bid bond, deadline, arbitration) with the source line'],
+['تنبيهات مخاطر: غرامة بلا سقف، نسبة غرامة عالية، بنود ناقصة، موعد قريب','Risk alerts: uncapped damages, high damages rate, missing clauses, near deadline'],['مقارنة الشروط بين العقد والمناقصة','Compare terms between contract and tender'],
+['جدول الكميات: فحص كمية × سعر، مجموع البنود، الإجمالي الكلي، تكرار، أصفار، وحدات ناقصة','BOQ: quantity × rate check, item sums, grand total, duplicates, zeros, missing units'],['بحث بالعربي مع اسم المستند والصفحة','Arabic and English search with document name and page'],
+['قراءة PDF وWord وExcel والمسح الضوئي (OCR عربي)','Reading PDF, Word, Excel and scans (OCR)'],['فهم صياغات حرة وطويلة (يحتاج نموذج ذكاء اصطناعي، ولو للمستندات الحقيقية يلزم نسخة مدفوعة بشروط عدم التدريب)','Understanding free-form, long wording (needs an AI model; real documents need a paid plan with no-training terms)'],
+['مقارنة جدول الكميات بالعطاءات وأسعار السوق، وتحليل مواصفات فنية','Comparing BOQ with offers and market prices, and technical specification analysis'],['الأرشفة والتصنيف الشامل، متابعة المشروعات، المشتريات، المراسلات','Full archiving and classification, project follow-up, procurement, correspondence'],
+['حدود الدقة','Accuracy limits'],['التحليل يقرأ الصيغ المتوقعة فقط. عبارة مكتوبة بشكل مختلف قد لا تُلتقط، لذلك "غير موجود" معناه "لم يُلتقط". الأرقام تُحسب حسابيا وهي دقيقة لما قرأه. لم يُجرَّب على مستندات حقيقية.','The analysis reads expected wording only. A phrase written differently may be missed, so "not found" means "not picked up". Numbers are calculated and exact for what was read. Not tested on real documents.'],
+['الحماية','Security'],['الصفحة تعمل كلها داخل المتصفح بلا خادم، ولا تخزن شيئا. لا يُرسل أي مستند لأي خدمة. عند التركيب على سيستم الشركة: صلاحيات حسب المستخدم، سجل استخدام، نسخ احتياطي، ومكان التخزين تحدده الشركة.','The whole page runs inside the browser with no server and stores nothing. No document is sent to any service. When installed on the company system: per-user permissions, usage log, backup, and storage location set by the company.'],
+['النوع المتعرف عليه:','Detected type:'],['البيانات المستخرجة','Extracted data'],['لم يُعثر على بنود بالصياغات المتوقعة.','No terms found in the expected wording.'],['لا ملاحظات.','No notes.'],
+['اقرأ المستند بالذكاء الاصطناعي','Read the document with AI'],['اختر مستندا','Choose a document'],['اختر جدول كميات','Choose a BOQ'],['غير موجود','Not found'],
+['كل البنود سليمة حسابيا.','All items are arithmetically correct.'],['لا نتيجة في المستندات المتاحة.','No result in the available documents.'],
+['لم أجد صفوف جدول كميات بالصيغة المتوقعة (بند | الوصف | الوحدة | الكمية | سعر الوحدة | الإجمالي).','No BOQ rows found in the expected format (Item | Description | Unit | Quantity | Unit rate | Total).'],
+['البند','Item'],['بند','Item'],['الوصف','Description'],['وحدة','Unit'],['كمية','Qty'],['سعر','Rate'],['مكتوب','Written'],['محسوب','Calculated'],['الإجمالي','Total'],
+['تصدير:','Export:'],['المصدر','Source'],
+['قيمة العقد/العطاء','Contract / tender value'],['مدة التنفيذ','Completion period'],['غرامة التأخير','Delay damages'],['الحد الأقصى للغرامة','Damages cap'],['الدفعة المقدمة','Advance payment'],['ضمان حسن التنفيذ','Performance bond'],['فترة الصيانة','Defects liability period'],['التأمين الابتدائي','Bid bond'],['آخر موعد للعطاءات','Tender deadline'],['التحكيم','Arbitration'],['الفسخ','Termination'],['القوة القاهرة','Force majeure'],['حق الإلغاء','Right to cancel'],
+['لا يوجد بند فسخ أو إنهاء مطابق للصياغة المتوقعة. قد يكون موجودا بصياغة مختلفة.','No termination clause found in the expected wording. It may exist in other words.'],['لا يوجد بند قوة قاهرة مطابق للصياغة المتوقعة.','No force majeure clause found in the expected wording.'],['لا توجد دفعة مقدمة مذكورة.','No advance payment mentioned.'],['لا يوجد نص تحكيم واضح (لم يُعثر عليه في الصياغة المتوقعة).','No clear arbitration text (not found in the expected wording).'],['لا يوجد سطر إجمالي كلي للمطابقة.','No grand total line to reconcile.'],
+['الجهة الطالبة تحتفظ بحق الإلغاء دون أسباب.','The authority reserves the right to cancel without reasons.'],
+['المستند ممسوح ضوئيا (OCR): راجع الأرقام يدويا.','Scanned document (OCR): check the numbers manually.'],
+['إجمالي الأصناف المعروضة','Total of offered items'],['إجمالي قابل للمقارنة','Comparable total'],['الناقص بسعر مرجعي من ملفاتك','Missing items at the reference price from your files'],['الدفع / التسليم','Payment / delivery'],['لا يوجد','None'],['نقدا','Cash'],
+['الصنف','Item'],['المرجع','Reference'],['التنبيهات','Warnings'],['تنبيهات','Warnings'],['التوصية (القرار لك)','Recommendation (the decision is yours)'],['العرض يغطي كل الأصناف المطلوبة.','The offer covers all requested items.'],
+['مبنية على الأسعار الموجودة في ملفاتك فقط. لم تؤخذ في الاعتبار الجودة أو السمعة أو الضمانات. راجع قبل القرار.','Based only on the prices in your files. Quality, reputation and warranties were not considered. Review before deciding.'],
+['اكتب مذكرة توصية بالذكاء الاصطناعي','Write a recommendation memo with AI'],['لا توجد عروض أسعار في المستندات.','No quotations in the documents.'],['لا سعر مرجعي في ملفاتك','No reference price in your files'],['لا سعر مرجعي','No reference price'],
+['لا توجد قائمة أسعار مرجعية في ملفاتك.','There is no reference price list in your files.'],['BG لا يخترع أسعار سوق. ارفع نشرة أسعار أو ملف أسعار رسمي.','BG does not invent market prices. Upload a price bulletin or an official price file.'],
+['لا يمكن ترشيح عرض: لا توجد أسعار مرجعية كافية للمقارنة العادلة بين العروض الناقصة.','Cannot recommend an offer: not enough reference prices for a fair comparison between incomplete offers.'],['لا يمكن الترشيح','Cannot recommend'],['غير ممكن','Not possible'],
+['ملف الشركة:','Company file:'],['الأسعار المرجعية من ملفات الشركة فقط · نموذج تجريبي (بيانات وهمية)','Reference prices from company files only · prototype (dummy data)'],
+['مولّد بالذكاء الاصطناعي، راجعه','AI-generated, review it'],['مولّدة بالذكاء الاصطناعي، راجعها','AI-generated, review it'],['إجابة BG','BG answer'],['قراءة BG بالذكاء الاصطناعي','BG AI reading'],
+['BG بيكتب...','BG is writing...'],['BG بيشتغل...','BG is working...'],['BG بيفكر...','BG is thinking...'],['BG بيقرا المستند...','BG is reading the document...'],
+['أنت:','You:'],['نسخ','Copy'],['المصادر المستخدمة','Sources used'],['تمت قراءة المستندات كاملة على أجزاء.','All documents were read in full, in parts.'],
+['أكد أن المستندات وهمية أولا (تبويب الحالة).','Confirm the documents are dummy first (Status tab).'],['أكد أن المستندات وهمية أولا (المربع تحت).','Confirm the documents are dummy first (box below).'],
+['ضع مفتاح Gemini المجاني في تبويب الحالة أولا.','Put your free Gemini key in the Status tab first.'],['الخدمة مشغولة أو المفتاح غير صالح. جرب بعد دقيقة.','The service is busy or the key is not valid. Try again in a minute.'],['المفتاح لازم يبدأ بـ AIza أو AQ.','The key must start with AIza or AQ.'],['تم حفظ المفتاح على هذا الجهاز فقط.','Key saved on this device only.'],
+['اسمح بالنوافذ المنبثقة','Allow pop-ups'],['صيغة غير مدعومة: ','Unsupported format: '],
+['لغة الواجهة','Interface language'],['بالـOCR. راجع الأرقام.','with OCR. Check the numbers.'],['اختره من القائمة.','Pick it from the list.'],['صفحة/ورقة','pages/sheets'],
+['مسودة من BG','Draft from BG'],['تقرير مقارنة عروض الأسعار','Quotation comparison report'],['المورد المرشح','Recommended supplier'],['المورد','Supplier'],
+['ملف doc القديم غير مدعوم. احفظه docx.','Old .doc files are not supported. Save as .docx.'],
+['عقد','Contract'],['مناقصة','Tender'],['عرض سعر','Quotation'],['تقرير','Report'],['خطاب','Letter'],['غير مصنف','Unclassified'],
+];
+const UIX=a=>a.indexOf(' ')<0&&a.length<=8;
+UID.sort((a,b)=>b[0].length-a[0].length);
+const UIPH=[['placeholder'],['title']];
+function uiTr(s){let o=s;for(const [re,r] of UIP){if(re.test(o))o=o.replace(re,r)}
+ const tr=o.trim();for(const [a,e] of UID){if(UIX(a)){o=o.replace(new RegExp('(?<![\\u0600-\\u06FF])'+a+'(?![\\u0600-\\u06FF])','g'),e)}else if(o.indexOf(a)>=0)o=o.split(a).join(e)}return o}
+window.UILANG=localStorage.getItem('bg_ui')||'ar';
+const UIMAP=new WeakMap();let uiBusy=false;
+function uiSkip(n){const p=n.parentElement;return !p||/^(SCRIPT|STYLE|TEXTAREA)$/.test(p.tagName)||p.closest('[dir=auto],.snip,[data-nt],#dlist')||(p.tagName=='OPTION'&&p.closest('#docsel,#boqsel,#dboq')&&p.value!=='')}
+function uiNode(n){if(uiSkip(n))return;let m=UIMAP.get(n);if(!m||n.data!==m.t){m={a:n.data,t:null};UIMAP.set(n,m)}
+ if(UILANG=='en'){const t=uiTr(m.a);m.t=t;if(n.data!==t)n.data=t}else if(n.data!==m.a){n.data=m.a;m.t=m.a}else m.t=m.a}
+function uiAttrs(el){for(const [at] of UIPH){if(!el.hasAttribute||!el.hasAttribute(at))continue;const k='_o'+at;if(el[k]===undefined)el[k]=el.getAttribute(at);el.setAttribute(at,UILANG=='en'?uiTr(el[k]):el[k])}}
+function uiApply(root){uiBusy=true;try{const w=document.createTreeWalker(root||document.body,NodeFilter.SHOW_TEXT);const ns=[];while(w.nextNode())ns.push(w.currentNode);ns.forEach(uiNode);
+ (root||document.body).querySelectorAll&&(root||document.body).querySelectorAll('[placeholder],[title]').forEach(uiAttrs);
+ if(document.title!==undefined){if(!window._t0)window._t0=document.title;document.title=UILANG=='en'?'BG - Contracts, tenders and BOQ analysis prototype':window._t0}}finally{uiBusy=false}}
+function setUI(l){UILANG=l;localStorage.setItem('bg_ui',l);const h=document.documentElement;h.lang=l;h.dir=l=='en'?'ltr':'rtl';uiApply();document.querySelectorAll('.lg button').forEach(b=>b.classList.toggle('on',b.dataset.l==l))}
+let uiT;new MutationObserver(()=>{if(uiBusy)return;clearTimeout(uiT);uiT=setTimeout(()=>{if(UILANG=='en')uiApply()},30)}).observe(document.documentElement,{childList:true,subtree:true,characterData:true});
+window.addEventListener('load',()=>setUI(UILANG));
+// ---- free-form understanding and drafting (AI), with long-document handling and a short chat memory
+let CHAT=[];const CH=45000,LIMIT=60000;
+const docText=d=>d.pages.map((p,i)=>`[${d.name} - صفحة ${i+1}]\n${p}`).join('\n\n');
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const SYS=`أنت BG، زميل خبير في العقود والمناقصات والمشتريات لشركة مقاولات. اكتب كما يكتب إنسان محترف: طبيعي، واضح، بلا حشو ولا عبارات آلية.
+القواعد:
+1) استخدم فقط الحقائق الموجودة في المستندات المرفقة وفي المحادثة. لا تخمّن أرقاما أو أسماء أو تواريخ أو أسعارا.
+2) أي معلومة ناقصة اكتبها هكذا: [يُستكمل: ...].
+3) عند الفهم والتحليل اذكر المصدر بعد كل معلومة: [اسم المستند، صفحة n].
+4) الخطابات والمذكرات: صياغة رسمية جاهزة (تحية، موضوع، متن، خاتمة)، وفي آخرها سطر "المصادر المستخدمة".
+5) لو الطلب غامض جدا اسأل سؤالا واحدا قصيرا قبل الكتابة.
+6) لا تعطِ رأيا قانونيا ملزما. في الأمور القانونية نبّه إلى مراجعة مستشار قانوني.
+7) القرار النهائي للمستخدم. اعرض الخيارات بأسبابها.`;
+function chosen(){return [...document.querySelectorAll('.dsel:checked')].map(c=>all().find(d=>d.id==c.value)).filter(Boolean)}
+function drawDocs(){$('#dlist').innerHTML=all().map(d=>`<label style="display:block;padding:3px 0"><input type="checkbox" class="dsel" value="${d.id}"> ${esc(d.name)}</label>`).join('')}
+async function buildContext(docs,instr,prog){const full=docs.map(docText).join('\n\n=====\n\n');if(full.length<=LIMIT)return{ctx:full,mapped:false};
+ const parts=[];for(const d of docs){const t=docText(d);for(let i=0;i<t.length;i+=CH)parts.push(t.slice(i,i+CH))}
+ const notes=[];for(let i=0;i<parts.length;i++){prog&&prog(`قراءة الجزء ${i+1} من ${parts.length}...`);
+  notes.push(await aiAsk(SYS+`\n\nالمطلوب من المستخدم: ${instr}\nاستخرج من الجزء التالي كل ما يفيد هذا الطلب (أرقام، مواعيد، شروط، أسماء، بنود) مع اسم المستند والصفحة بعد كل معلومة. لا تلخص بإفراط. لو لا شيء مفيد اكتب: لا شيء.\n\nالجزء:\n${parts[i]}`));await sleep(600)}
+ return{ctx:'ملاحظات مستخرجة من قراءة كل المستندات بالكامل:\n'+notes.join('\n---\n'),mapped:true}}
+async function draftSend(){const instr=$('#dins').value.trim();if(!instr)return;const docs=chosen(),st=$('#dst');
+ if(!$('#okdummy').checked){st.textContent='أكد أن المستندات وهمية أولا (تبويب الحالة).';return}
+ CHAT.push({role:'user',text:instr});$('#dins').value='';drawChat();st.textContent='BG بيشتغل...';
+ try{let ctx='',mapped=false;if(docs.length){const r=await buildContext(docs,instr,m=>st.textContent=m);ctx=r.ctx;mapped=r.mapped}
+  const style=$('#dstyle').value,lang=$('#dlang').value;
+  const hist=CHAT.slice(0,-1).slice(-6).map(m=>(m.role=='user'?'المستخدم: ':'BG: ')+m.text).join('\n');
+  const p=SYS+`\n\nالأسلوب المطلوب: ${style}\nاللغة: ${lang=='auto'?'بنفس لغة طلب المستخدم':lang=='ar'?'العربية':'English'}\n\n${ctx?'المستندات:\n'+ctx:'لا توجد مستندات مختارة. لا تذكر وقائع عن مستندات.'}\n\n${hist?'المحادثة السابقة:\n'+hist+'\n\n':''}طلب المستخدم الآن: ${instr}`;
+  const a=await aiAsk(p);CHAT.push({role:'bg',text:a,mapped});st.textContent=mapped?'تمت قراءة المستندات كاملة على أجزاء.':'';drawChat()}
+ catch(e){CHAT.pop();st.textContent=AIERR(e);drawChat()}}
+function drawChat(){$('#dchat').innerHTML=CHAT.map((m,i)=>m.role=='user'?`<div class="card" style="background:#e8f0fe"><b>أنت:</b> <span dir="auto">${esc(m.text)}</span></div>`:`<div class="card"><b>BG</b> <small>(مولّد بالذكاء الاصطناعي، راجعه)</small><textarea id="o${i}" dir="auto" style="width:100%;min-height:200px;box-sizing:border-box;font:inherit;border:1px solid #bcc;border-radius:8px;padding:8px;margin-top:6px">${esc(m.text)}</textarea><button class="go" onclick="exportText('pdf',${i})">PDF</button> <button class="go" onclick="exportText('docx',${i})">Word</button> <button class="go" style="background:#555" onclick="navigator.clipboard&&navigator.clipboard.writeText($('#o${i}').value)">نسخ</button></div>`).join('')}
+function textModel(i){const t=$('#o'+i).value;const en=(t.match(/[A-Za-z]/g)||[]).length>(t.match(/[\u0600-\u06FF]/g)||[]).length*1.5;return{en,title:en?'BG draft':'مسودة من BG',paras:t.split(/\n+/).filter(s=>s.trim())}}
+function exportText(kind,i){const m=textModel(i);if(kind=='pdf'){const w=window.open('','_blank');if(!w){alert('اسمح بالنوافذ المنبثقة');return}const al=m.en?'left':'right';w.document.write(`<!doctype html><html dir="${m.en?'ltr':'rtl'}"><head><meta charset="utf-8"><title>${esc(m.title)}</title><style>body{font-family:'Noto Naskh Arabic',Tahoma,Arial,sans-serif;margin:32px;line-height:1.8;font-size:15px;text-align:${al}}p{margin:0 0 10px}</style></head><body>${m.paras.map(p=>`<p dir="auto">${esc(p)}</p>`).join('')}</body></html>`);w.document.close();w.onload=()=>w.print();setTimeout(()=>{try{w.print()}catch(e){}},600)}
+ else textDOCX(m)}
+async function textDOCX(m){const b=m.paras.map(p=>wp(p,{en:m.en,sz:24,after:120})).join('');const z=new JSZip();
+ z.file('[Content_Types].xml','<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>');
+ z.file('_rels/.rels','<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>');
+ z.file('word/document.xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'+b+'<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1200" w:right="1200" w:bottom="1200" w:left="1200" w:header="708" w:footer="708" w:gutter="0"/>'+(m.en?'':'<w:bidi/>')+'</w:sectPr></w:body></w:document>');
+ dl(await z.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'}),'BG-draft.docx')}
+function draftClear(){CHAT=[];drawChat()}
+// ---- decision support: BOQ vs supplier offers vs reference prices. Reference prices come ONLY from the user's own files.
+const itok=s=>new Set(tok(s).map(w=>w.replace(/[^\u0621-\u064Aa-z0-9]/g,'')).filter(w=>w.length>1));
+function sim(a,b){const A=itok(a),B=itok(b);if(!A.size||!B.size)return 0;let i=0;A.forEach(x=>{if(B.has(x))i++});return i/Math.max(A.size,B.size)}
+function parseQuote(d){const L=lines(d),q={doc:d,supplier:'',date:'',items:[],payDays:null,delivDays:null,terms:[]};
+ for(const l of L){const n=l.n;let m;
+  if((m=l.text.match(/^(?:المورد|supplier|vendor)\s*[:：]\s*(.+)$/i)))q.supplier=m[1].trim();
+  else if((m=n.match(/(?:تاريخ العرض|quotation date|offer date|date)\s*[:：]?\s*(\d{4}-\d\d-\d\d)/)))q.date=m[1];
+  const c=cells(l.text);if(c&&c.length>=4){const nn=c.map(norm);if(isFinite(num(nn[2]))&&isFinite(num(nn[3]))&&/\d/.test(nn[3])&&nn[2]!==''&&!/^(صنف|item)/.test(nn[0]))q.items.push({name:c[0],unit:c[1],qty:num(nn[2]),price:num(nn[3]),src:l.text,page:l.page})}
+  if((m=n.match(/(?:شروط الدفع|payment terms?)[^\d\n]*(\d+)\s*(?:يوم|days?)/)))q.payDays=+m[1];
+  else if(/شروط الدفع[^\n]*نقدا|payment[^\n]*(cash|upon delivery)/.test(n))q.payDays=0;
+  if((m=n.match(/(?:التسليم|delivery)[^\d\n]*(\d+)\s*(?:يوم|ايام|days?)/)))q.delivDays=+m[1];
+  if(/ملاحظه|note/.test(n)&&/لا يشمل|not include|excludes?/.test(n))q.terms.push(l.text)}
+ return q}
+function parseRef(d){const refs=[];for(const l of lines(d)){const c=cells(l.text);if(!c||c.length<5)continue;const n=c.map(norm);if(isFinite(num(n[2]))&&/\d/.test(n[2])&&/\d{4}-\d\d-\d\d/.test(n[4]))refs.push({name:c[0],unit:c[1],price:num(n[2]),source:c[3],date:n[4].match(/\d{4}-\d\d-\d\d/)[0],doc:d.name,page:l.page,src:l.text})}return refs}
+function isQuote(d){return classify(d)=='عرض سعر'}
+function isRefDoc(d){return parseRef(d).length>0&&!isQuote(d)}
+function decide(opts={}){const tol=opts.tol??10,boqId=opts.boq;
+ const quotes=all().filter(isQuote).map(parseQuote).filter(q=>q.items.length);
+ const refs=all().filter(isRefDoc).flatMap(parseRef);
+ const refFor=n=>{let b=null,s=0;refs.forEach(r=>{const v=sim(n,r.name);if(v>s){s=v;b=r}});return s>=0.6?b:null};
+ const boqDoc=boqId&&all().find(d=>d.id==boqId),boq=boqDoc?parseBOQ(boqDoc).rows:[];
+ const names=[];quotes.forEach(q=>q.items.forEach(i=>{if(!names.some(n=>sim(n,i.name)>=0.8))names.push(i.name)}));
+ const rows=names.map(n=>{const ref=refFor(n),bo=boq.find(r=>sim(r.desc,n)>=0.6);
+  const offers=quotes.map(q=>{const it=q.items.find(i=>sim(i.name,n)>=0.8);return it?{...it,dev:ref&&ref.unit==it.unit?(it.price-ref.price)/ref.price*100:null,unitMismatch:ref&&ref.unit!=it.unit}:null});
+  return{name:n,ref,boq:bo,offers,qty:(offers.find(Boolean)||{}).qty}});
+ const sup=quotes.map((q,qi)=>{let total=0,miss=[],missNoRef=[],adj=0,flags=[];
+  rows.forEach(r=>{const o=r.offers[qi];if(o){total+=o.qty*o.price;if(o.dev!=null&&o.dev>tol)flags.push(`${r.name}: ${fmt(o.price)} أعلى من السعر المرجعي ${fmt(r.ref.price)} بنسبة ${o.dev.toFixed(1)}% (${r.ref.source}، ${r.ref.date})`);if(o.unitMismatch)flags.push(`${r.name}: وحدة العرض (${o.unit}) تختلف عن وحدة المرجع (${r.ref.unit})، لا مقارنة سعرية`);if(r.boq&&r.boq.qty!=o.qty)flags.push(`${r.name}: كمية العرض ${fmt(o.qty)} تختلف عن كمية جدول الكميات ${fmt(r.boq.qty)}`);if(r.boq&&o.price>r.boq.rate*1.0001&&r.boq.unit==o.unit)flags.push(`${r.name}: سعر العرض ${fmt(o.price)} أعلى من سعر جدول الكميات ${fmt(r.boq.rate)}`)}
+   else{miss.push(r.name);const qty=(r.qty||0);if(r.ref&&r.ref.unit&&qty){adj+=qty*r.ref.price}else missNoRef.push(r.name)}});
+  const complete=!miss.length;return{q,total,miss,missNoRef,adjTotal:missNoRef.length?null:total+adj,complete,flags}});
+ // recommendation: cheapest on a comparable basis (complete offers by total; incomplete only with missing items priced at the user's own reference)
+ const cmp=sup.filter(s=>s.adjTotal!=null).sort((a,b)=>a.adjTotal-b.adjTotal);
+ const best=cmp[0]||null;
+ const reasons=[];if(best){const second=cmp[1];reasons.push(`أقل إجمالي قابل للمقارنة: ${fmt(best.adjTotal)}${second?` مقابل ${fmt(second.adjTotal)} للمورد التالي (${second.q.supplier})`:''}.`);
+  if(best.complete)reasons.push('العرض يغطي كل الأصناف المطلوبة.');else reasons.push(`العرض ناقص (${best.miss.join('، ')}). الإجمالي أعلاه يضيف الأصناف الناقصة بالسعر المرجعي من ملفاتك، فتأكد من توفيرها.`);
+  if(best.q.payDays!=null)reasons.push(`شروط الدفع: ${best.q.payDays?best.q.payDays+' يوم':'نقدا'}.`);if(best.q.delivDays!=null)reasons.push(`التسليم خلال ${best.q.delivDays} يوم.`);
+  if(best.flags.length)reasons.push('تنبيهات على هذا العرض: '+best.flags.join(' | '));}
+ return{rows,sup,refs,best,reasons,quotes,boqDoc,tol,cmp}}
+function viewDecide(){const out=$('#dcout');const boqId=$('#dboq').value;const r=decide({boq:boqId,tol:+$('#dtol').value||10});
+ if(!r.quotes.length){out.innerHTML='<div class="card">لا توجد عروض أسعار في المستندات.</div>';return}
+ let h='';
+ if(!r.refs.length)h+='<div class="card"><b style="color:#c62828">لا توجد قائمة أسعار مرجعية في ملفاتك.</b> BG لا يخترع أسعار سوق. ارفع نشرة أسعار أو ملف أسعار رسمي بصيغة: صنف | الوحدة | السعر | المصدر | التاريخ.</div>';
+ h+='<div class="card"><table><tr><th>الصنف</th><th>المرجع</th>'+(r.boqDoc?'<th>جدول الكميات</th>':'')+r.sup.map(s=>`<th>${esc(s.q.supplier||s.q.doc.name)}</th>`).join('')+'</tr>'+r.rows.map(x=>`<tr><td>${esc(x.name)}<br><small>${x.qty?fmt(x.qty)+' '+esc((x.offers.find(Boolean)||{}).unit||''):''}</small></td><td>${x.ref?fmt(x.ref.price)+'<br><small>'+esc(x.ref.source)+' '+x.ref.date+'</small>':'<span style="color:#c62828">لا سعر مرجعي في ملفاتك</span>'}</td>${r.boqDoc?`<td>${x.boq?fmt(x.boq.rate)+'<br><small>كمية '+fmt(x.boq.qty)+'</small>':'-'}</td>`:''}`+x.offers.map(o=>o?`<td ${o.dev!=null&&o.dev>r.tol?'style="background:#ffebee"':''}>${fmt(o.price)}${o.dev!=null?'<br><small>'+(o.dev>0?'+':'')+o.dev.toFixed(1)+'%</small>':''}</td>`:'<td style="background:#fff3cd">لا يوجد</td>').join('')+'</tr>').join('')+`<tr><td colspan="${2+(r.boqDoc?1:0)}"><b>إجمالي الأصناف المعروضة</b></td>${r.sup.map(s=>`<td><b>${fmt(s.total)}</b></td>`).join('')}</tr><tr><td colspan="${2+(r.boqDoc?1:0)}"><b>إجمالي قابل للمقارنة</b><br><small>الناقص بسعر مرجعي من ملفاتك</small></td>${r.sup.map(s=>`<td><b>${s.adjTotal!=null?fmt(s.adjTotal):'غير ممكن'}</b>${s.adjTotal==null?'<br><small>ناقص: '+esc(s.missNoRef.join('، '))+' بلا سعر مرجعي</small>':''}</td>`).join('')}</tr><tr><td colspan="${2+(r.boqDoc?1:0)}">الدفع / التسليم</td>${r.sup.map(s=>`<td>${s.q.payDays==null?'-':s.q.payDays?s.q.payDays+' يوم':'نقدا'} / ${s.q.delivDays==null?'-':s.q.delivDays+' يوم'}</td>`).join('')}</tr></table></div>`;
+ const fl=r.sup.filter(s=>s.flags.length).map(s=>`<div class="fl" style="border-right:4px solid #e65100"><b>${esc(s.q.supplier)}</b><br>${s.flags.map(esc).join('<br>')}</div>`).join('');
+ if(fl)h+=`<div class="card"><h3>تنبيهات</h3>${fl}</div>`;
+ h+=r.best?`<div class="card" style="border:2px solid #0d3b66"><h3>التوصية (القرار لك)</h3><b>${esc(r.best.q.supplier)}</b><ul>${r.reasons.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><small>مبنية على الأسعار الموجودة في ملفاتك فقط. لم تؤخذ في الاعتبار الجودة أو السمعة أو الضمانات. راجع قبل القرار.</small></div>`:'<div class="card">لا يمكن ترشيح عرض: لا توجد أسعار مرجعية كافية للمقارنة العادلة بين العروض الناقصة.</div>';
+ h+=expBar("()=>decideReport()")+`<div class="card"><button class="go" style="background:#2e7d32" onclick="decideMemo()">اكتب مذكرة توصية بالذكاء الاصطناعي</button><div id="dmemo"></div></div>`;out.innerHTML=h}
+function decideReport(){const r=decide({boq:$('#dboq').value,tol:+$('#dtol').value||10});
+ return{en:false,title:'تقرير مقارنة عروض الأسعار',sub:'الأسعار المرجعية من ملفات الشركة فقط · نموذج تجريبي (بيانات وهمية)',sections:[
+ {h:'المقارنة',head:['الصنف','سعر مرجعي',...r.sup.map(s=>s.q.supplier)],rows:r.rows.map(x=>[x.name,x.ref?fmt(x.ref.price):'لا يوجد',...x.offers.map(o=>o?fmt(o.price)+(o.dev!=null?` (${o.dev>0?'+':''}${o.dev.toFixed(1)}%)`:''):'لا يوجد')]).concat([['الإجمالي المعروض','',...r.sup.map(s=>fmt(s.total))],['إجمالي قابل للمقارنة','',...r.sup.map(s=>s.adjTotal!=null?fmt(s.adjTotal):'غير ممكن')]])},
+ {h:'التنبيهات',head:['المورد','التنبيه'],rows:r.sup.flatMap(s=>s.flags.map(f=>[s.q.supplier,f]))},
+ {h:'التوصية (القرار لك)',head:['البند','التفاصيل'],rows:r.best?[['المورد المرشح',r.best.q.supplier],...r.reasons.map((x,i)=>['سبب '+(i+1),x])]:[['-','لا يمكن الترشيح']]}]}}
+async function decideMemo(){const box=$('#dmemo');if(!$('#okdummy').checked){box.textContent='أكد أن المستندات وهمية أولا (تبويب الحالة).';return}
+ const r=decideReport();const tbl=r.sections.map(s=>s.h+'\n'+[s.head,...s.rows].map(x=>x.join(' | ')).join('\n')).join('\n\n');box.textContent='BG بيكتب...';
+ try{const t=await aiAsk(SYS+'\n\nاكتب مذكرة توصية قصيرة وواضحة للإدارة بناء على جدول المقارنة التالي فقط. الأرقام محسوبة بالفعل: لا تغيّرها ولا تحسب غيرها ولا تضف أسعار سوق من عندك. اعرض الخيارات والأسباب ثم اذكر أن القرار للإدارة.\n\n'+tbl);box.innerHTML=`<textarea id="o9999" dir="auto" style="width:100%;min-height:220px;box-sizing:border-box;font:inherit;border:1px solid #bcc;border-radius:8px;padding:8px;margin-top:6px">${esc(t)}</textarea><button class="go" onclick="exportText('pdf',9999)">PDF</button> <button class="go" onclick="exportText('docx',9999)">Word</button>`}catch(e){box.textContent=AIERR(e)}}
+function drawDecide(){$('#dboq').innerHTML='<option value="">بدون جدول كميات</option>'+all().filter(d=>classify(d)=='جدول كميات').map(d=>`<option value="${d.id}">${esc(d.name)}</option>`).join('')}
+</script></body></html>
