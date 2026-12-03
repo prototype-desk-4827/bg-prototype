@@ -452,7 +452,7 @@ const end=()=>{if(done)return;done=true;try{v.pause()}catch(e){}el.classList.add
 el.querySelector('.sk').onclick=e=>{e.stopPropagation();end()};
 v.onended=()=>setTimeout(end,300);v.onerror=end;
 sn.onclick=e=>{e.stopPropagation();v.muted=false;v.currentTime=0;v.play().catch(()=>{});sn.style.display='none'};
-v.preload='auto';v.src=window.SPLASH_VIDEO||'BG-splash.mp4';
+v.preload='auto';v.src='./1-BG-splash.mp4?v=6';
 let started=false;
 const go=()=>{if(started||done)return;started=true;
  v.muted=false;
@@ -494,7 +494,7 @@ async function draftSend(){const instr=$('#dins').value.trim();if(!instr)return;
   const p=SYS+`\n\nالأسلوب المطلوب: ${style}\nاللغة: ${lang=='auto'?'بنفس لغة طلب المستخدم':lang=='ar'?'العربية':'English'}\n\n${ctx?'المستندات:\n'+ctx:'لا توجد مستندات مختارة. لا تذكر وقائع عن مستندات.'}\n\n${hist?'المحادثة السابقة:\n'+hist+'\n\n':''}طلب المستخدم الآن: ${instr}`;
   const a=await aiAsk(p);CHAT.push({role:'bg',text:a,mapped});st.textContent=mapped?'تمت قراءة المستندات كاملة على أجزاء.':'';drawChat()}
  catch(e){CHAT.pop();st.textContent=AIERR(e);drawChat()}}
-function drawChat(){$('#dchat').innerHTML=CHAT.map((m,i)=>m.role=='user'?`<div class="ub"><span dir="auto">${esc(m.text)}</span></div>`:`<div class="card"><b>BG</b> <small>(مولّد بالذكاء الاصطناعي، راجعه)</small><textarea id="o${i}" dir="auto" style="width:100%;min-height:200px;box-sizing:border-box;font:inherit;border:1px solid #bcc;border-radius:8px;padding:8px;margin-top:6px">${esc(mdPlain(m.text))}</textarea><button class="go" onclick="exportText('pdf',${i})">PDF</button> <button class="go" onclick="exportText('docx',${i})">Word</button> <button class="go" style="background:#555" onclick="navigator.clipboard&&navigator.clipboard.writeText($('#o${i}').value)">نسخ</button></div>`).join('')}
+function drawChat(){$('#dchat').innerHTML=CHAT.map((m,i)=>m.role=='user'?`<div class="ub"><span dir="auto">${esc(m.text)}</span></div>`:m.table?`<div class="card"><b>BG</b> <small>(مولّد بالذكاء الاصطناعي، راجعه)</small>${m.table}<div style="margin-top:8px"><button class="go" onclick="exportText('pdf',${i})">PDF</button> <button class="go" onclick="exportText('docx',${i})">Word</button></div><textarea id="o${i}" style="display:none">${esc(mdPlain(m.text))}</textarea></div>`:`<div class="card"><b>BG</b> <small>(مولّد بالذكاء الاصطناعي، راجعه)</small><textarea id="o${i}" dir="auto" style="width:100%;min-height:200px;box-sizing:border-box;font:inherit;border:1px solid #bcc;border-radius:8px;padding:8px;margin-top:6px">${esc(mdPlain(m.text))}</textarea><button class="go" onclick="exportText('pdf',${i})">PDF</button> <button class="go" onclick="exportText('docx',${i})">Word</button> <button class="go" style="background:#555" onclick="navigator.clipboard&&navigator.clipboard.writeText($('#o${i}').value)">نسخ</button></div>`).join('')}
 function textModel(i){const t=$('#o'+i).value;const en=(t.match(/[A-Za-z]/g)||[]).length>(t.match(/[\u0600-\u06FF]/g)||[]).length*1.5;return{en,title:en?'BG draft':'مسودة من BG',paras:t.split(/\n+/).filter(s=>s.trim())}}
 function exportText(kind,i){const m=textModel(i);if(kind=='pdf'){const w=window.open('','_blank');if(!w){alert('اسمح بالنوافذ المنبثقة');return}const al=m.en?'left':'right';w.document.write(`<!doctype html><html dir="${m.en?'ltr':'rtl'}"><head><meta charset="utf-8"><title>${esc(m.title)}</title><style>body{font-family:'Noto Naskh Arabic',Tahoma,Arial,sans-serif;margin:32px;line-height:1.8;font-size:15px;text-align:${al}}p{margin:0 0 10px}</style></head><body>${m.paras.map(p=>`<p dir="auto">${esc(p)}</p>`).join('')}</body></html>`);w.document.close();w.onload=()=>w.print();setTimeout(()=>{try{w.print()}catch(e){}},600)}
  else textDOCX(m)}
@@ -729,12 +729,12 @@ function syncEmpty(){
 }
 function note(h){msg.innerHTML=h?'<span>'+h+'</span>':'';if(h)setTimeout(()=>{msg.innerHTML=''},6000)}
 document.getElementById('cclip').onclick=()=>up.click();
-function sendIt(){const t=document.getElementById('cin').value.trim();if(!t)return;
+function sendIt(){const t=document.getElementById('cin').value.trim();if(window.ATT&&window.ATT.length){fileSend(t);return}if(!t)return;
  const ok=document.getElementById('okdummy');if(ok&&!ok.checked){note('أكد أن المستندات وهمية أولا <button onclick="document.getElementById(\'okdummy\').checked=true;document.getElementById(\'cmsg\').innerHTML=\'\'">أؤكد أنها وهمية</button>');return}
  document.getElementById('dins').value=t;document.getElementById('cin').value='';tab(4);draftSend()}
 document.getElementById('csnd').onclick=sendIt;document.getElementById('cin').addEventListener('keydown',e=>{if(e.key=='Enter')sendIt()});
-const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-if(!SR)document.getElementById('cmic').style.display='none';else document.getElementById('cmic').onclick=()=>{try{const r=new SR();r.lang=window.UILANG=='en'?'en-US':'ar-EG';r.onresult=e=>{document.getElementById('cin').value=e.results[0][0].transcript};r.onerror=()=>note('تعذر التسجيل الصوتي، اكتب طلبك');r.start()}catch(e){console.error(e);note('تعذر التسجيل الصوتي، اكتب طلبك')}};
+// mic is wired in voice.js (MediaRecorder -> Gemini audio)
+
 // chat pane layout
 const p4=document.getElementById('p4'),c0=p4.querySelector('.card'),dl=document.getElementById('dlist'),st=document.getElementById('dst'),ch=document.getElementById('dchat');
 const det=document.createElement('details');det.className='opts';det.innerHTML='<summary>خيارات الأسلوب واللغة</summary>';det.appendChild(document.getElementById('dstyle'));det.appendChild(document.getElementById('dlang'));
@@ -752,5 +752,194 @@ window.addEventListener('load',()=>{const hh=new URLSearchParams(location.hash.s
 const wr=window.drawDocs;window.drawDocs=function(){wr();try{drawHome()}catch(e){}try{syncEmpty()}catch(e){}};
 // English entries
 if(typeof UID!='undefined'){[['أهلا، إيه اللي تحب نعمله؟','Hi, what would you like to do?'],['جداول الكميات','BOQ sheets'],['العقود','Contracts'],['مقارنة العروض','Compare quotes'],['تلخيص ومخاطر وبنود غائبة','Summaries, risks and missing clauses'],['مراجعة الحسابات والفروق','Check the math and differences'],['أسعار الموردين جنب بعض','Supplier prices side by side'],['نقاط الخطر وإعدادات الذكاء','Risk points and AI settings'],['اسأل BG وكتابة الخطابات','Ask BG and draft letters'],['ابحث وشوف المصدر','Search and see the source'],['آخر المستندات','Recent documents'],['الرئيسية','Home'],['خيارات الأسلوب واللغة','Style and language options'],['محادثة جديدة','New chat'],['أؤكد أنها وهمية','I confirm they are dummy'],['أكد أن المستندات وهمية أولا','Confirm the documents are dummy first'],['اسأل BG أو اكتب طلبك…','Ask BG or type your request…'],['تعذر التسجيل الصوتي، اكتب طلبك','Voice input failed, type your request']].forEach(x=>UID.push(x));UID.sort((a,b)=>b[0].length-a[0].length)}
+})();
+// ---- file upload in the composer: PDF / DOCX / TXT, read in the browser only
+window.ATT=[];
+(function(){
+const st=document.createElement('style');st.textContent=`
+#att{display:none;flex:1 1 100%;order:-2;gap:6px;flex-wrap:wrap;margin:0 0 8px}
+#att.on{display:flex}
+body.inp #cbar{flex-wrap:wrap}
+body.inp #att{margin-bottom:6px}
+#att .fl{display:inline-flex;align-items:center;gap:6px;background:#EFEAD9;border:1px solid #E2DDCE;border-radius:99px;padding:5px 10px;font-size:12px;color:#1c1917;max-width:100%}
+#att .fl b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:150px}
+#att .fl i{cursor:pointer;font-style:normal;color:#8a8375;font-size:14px;line-height:1}
+#att .fl.busy{opacity:.65}
+.cmpwrap{overflow-x:auto;margin-top:8px}
+table.cmp{border-collapse:collapse;width:100%;font-size:12.5px;min-width:300px}
+table.cmp th,table.cmp td{border:1px solid #ddd6c4;padding:7px 8px;text-align:right;vertical-align:top}
+table.cmp th{background:#F1EEE5;font-weight:600;font-size:12px}
+table.cmp tr.diff td{background:#FEF6E7}
+table.cmp tr.diff td:last-child{font-weight:600}
+table.cmp td:last-child{color:#7a3b00}
+`;
+document.head.appendChild(st);
+const inp=document.createElement('input');inp.type='file';inp.id='fup';inp.multiple=true;
+inp.accept='.pdf,.docx,.txt,application/pdf,text/plain,application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+inp.style.cssText='position:fixed;left:-9999px;width:1px;height:1px;opacity:0';document.body.appendChild(inp);
+const bar=document.getElementById('cbar');const strip=document.createElement('div');strip.id='att';bar.insertBefore(strip,bar.firstChild);
+function draw(){
+ strip.classList.toggle('on',ATT.length>0);
+ strip.innerHTML=ATT.map((f,i)=>`<span class="fl${f.busy?' busy':''}"><b dir="auto">${esc(f.name)}</b><i data-i="${i}">×</i></span>`).join('');
+ strip.querySelectorAll('i').forEach(x=>x.onclick=()=>{ATT.splice(+x.dataset.i,1);draw()});
+ const cin=document.getElementById('cin');
+ if(ATT.length>1){cin.placeholder='اسأل عن الملفات أو اطلب مقارنة…'}
+ else if(ATT.length==1){cin.placeholder='اسأل BG عن الملف المرفق…'}
+ else{cin.placeholder='اسأل BG أو اكتب طلبك…'}
+}
+inp.onchange=async()=>{
+ const fs=[...inp.files];inp.value='';
+ for(const f of fs){
+  const low=f.name.toLowerCase();
+  if(!/\.(pdf|docx|txt)$/.test(low)){vnote('الملفات المسموحة: PDF أو DOCX أو TXT');continue}
+  if(f.size>25*1024*1024){vnote('الملف أكبر من 25 ميجا');continue}
+  const rec={name:f.name,busy:true,text:''};ATT.push(rec);draw();
+  try{const r=await readFile(f,p=>{rec.busy=true;draw()});rec.text=(r.pages||[]).join('\n\n');rec.pages=(r.pages||[]).length;rec.busy=false;
+   if(rec.text.replace(/\s/g,'').length<10){vnote('الملف مفيش فيه نص مقروء — يمكن يكون صورة أو محمي.');ATT.splice(ATT.indexOf(rec),1)}
+  }catch(e){console.warn('file read failed',f.name,e);ATT.splice(ATT.indexOf(rec),1);vnote('تعذر قراءة الملف. جرب ملف تاني.')}
+  draw();
+ }
+};
+document.getElementById('cclip').onclick=()=>inp.click();
+})();
+const FMAX=40000;
+function attCtx(){return ATT.map(f=>`[ملف: ${f.name}]\n`+(f.text||'').slice(0,FMAX)).join('\n\n')}
+async function fileSend(q){
+ if(!ATT.length)return false;
+ const files=ATT.slice();
+ tab(4);
+ const st=document.getElementById('dst');
+ CHAT.push({role:'user',text:(q?q:'')+(files.length>1?'\n📎 مقارنة: ':'\n📎 ')+files.map(f=>f.name).join('، ')});
+ document.getElementById('cin').value='';drawChat();
+ st.textContent=files.length>1?'BG بيقارن الملفات...':'BG بيقرا الملف...';
+ try{
+  if(files.length>1){
+   const p=`أنت BG، مساعد شركة مقاولات. عندك ${files.length} ملفات. قارن بينها بندًا بندًا.${q?'\nطلب المستخدم: '+q:''}
+أرجع JSON فقط بدون أي كلام قبله أو بعده، بالشكل:
+{"عنوان":"...","بنود":[{"بند":"...","قيم":["...","..."],"فرق":"..."}],"خلاصة":"..."}
+قواعد صارمة: عدد عناصر "قيم" لازم يساوي عدد الملفات وبنفس ترتيبها. لو البند غير موجود في ملف اكتب "غير مذكور". لا تخترع أرقامًا أو بنودًا غير موجودة. "فرق" جملة قصيرة تشرح الفرق أو تكتب "متطابق".
+الملفات بالترتيب:
+`+files.map((f,i)=>`### ملف ${i+1}: ${f.name}\n`+(f.text||'').slice(0,FMAX)).join('\n\n');
+   const raw=await aiAsk(p);
+   CHAT.push({role:'bg',text:raw,table:cmpTable(raw,files)});st.textContent='';drawChat();
+  }else{
+   const f=files[0];
+   const p=`أنت BG، مساعد شركة مقاولات. اقرأ نص الملف المرفق وأجب عن طلب المستخدم بالعربية فقط من نص الملف، واذكر [اسم الملف] بعد كل معلومة. لو المعلومة غير موجودة قل: لم أجد ذلك في الملف. لا تخترع أرقامًا.
+اسم الملف: ${f.name}
+نص الملف:
+${(f.text||'').slice(0,FMAX*2)}
+
+طلب المستخدم: ${q||'لخص لي أهم ما في الملف: الأطراف، المواعيد، المبالغ، والالتزامات.'}`;
+   const a=await aiAsk(p);
+   CHAT.push({role:'bg',text:a});st.textContent='';drawChat();
+  }
+  ATT.length=0;document.getElementById('att').classList.remove('on');document.getElementById('att').innerHTML='';document.getElementById('cin').placeholder='اسأل BG أو اكتب طلبك…';
+ }catch(e){console.warn('file send failed',e);CHAT.pop();st.textContent=AIERR(e);drawChat()}
+ return true;
+}
+function cmpTable(raw,files){
+ let j=null;try{j=JSON.parse(raw.replace(/^[^{]*/,'').replace(/[^}]*$/,''))}catch(e){console.warn('cmp json parse failed',e,raw.slice(0,200))}
+ if(!j||!Array.isArray(j['بنود'])||!j['بنود'].length)return '';
+ const rows=j['بنود'].map(it=>{
+  const vals=(it['قيم']||[]).map(v=>esc(String(v==null?'غير مذكور':v)));
+  const diff=(it['فرق']||'').trim();
+  const same=/^متطابق$/.test(diff)||(vals.length>1&&vals.every(v=>v===vals[0]));
+  return `<tr class="${same?'':'diff'}"><td>${esc(it['بند']||'')}</td>`+files.map((f,i)=>`<td dir="auto">${vals[i]||'غير مذكور'}</td>`).join('')+`<td dir="auto">${esc(diff||(same?'متطابق':''))}</td></tr>`;
+ }).join('');
+ return `<div class="cmpwrap"><table class="cmp"><thead><tr><th>البند</th>${files.map(f=>`<th dir="auto">${esc(f.name)}</th>`).join('')}<th>الفرق</th></tr></thead><tbody>${rows}</tbody></table></div>`+(j['خلاصة']?`<p dir="auto" style="margin:10px 0 0"><b>الخلاصة:</b> ${esc(j['خلاصة'])}</p>`:'');
+}
+function vnote(h){var m=document.getElementById('cmsg');if(!m)return;m.innerHTML=h?'<span>'+h+'</span>':'';if(h)setTimeout(function(){m.innerHTML=''},7000)}
+// ---- voice input: record with MediaRecorder, transcribe with Gemini audio (free key)
+(function(){
+let rec=null,chunks=[],stream=null,timer=null,stopTimer=null;
+const mic=()=>document.getElementById('cmic');
+function setRec(on){
+ const b=mic();if(!b)return;
+ b.style.background=on?'#EC0B0F':'';
+ b.setAttribute('aria-label',on?'ايقاف التسجيل':'تسجيل صوتي');
+}
+function mimePick(){
+ const cands=['audio/webm;codecs=opus','audio/webm','audio/mp4','audio/ogg;codecs=opus'];
+ for(const m of cands){try{if(window.MediaRecorder&&MediaRecorder.isTypeSupported(m))return m}catch(e){}}
+ return '';
+}
+async function getStream(){
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error('nogum');
+ return await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,channelCount:1}});
+}
+function wavFrom(buf){
+ return new Promise(async(res,rej)=>{
+  try{
+   const ac=new (window.AudioContext||window.webkitAudioContext)();
+   const ab=await ac.decodeAudioData(buf);
+   const ch=ab.getChannelData(0),sr=ab.sampleRate,n=ch.length;
+   const out=new DataView(new ArrayBuffer(44+n*2));
+   const ws=(o,s)=>{for(let i=0;i<s.length;i++)out.setUint8(o+i,s.charCodeAt(i))};
+   ws(0,'RIFF');out.setUint32(4,36+n*2,true);ws(8,'WAVEfmt ');out.setUint32(16,16,true);out.setUint16(20,1,true);out.setUint16(22,1,true);
+   out.setUint32(24,sr,true);out.setUint32(28,sr*2,true);out.setUint16(32,2,true);out.setUint16(34,16,true);ws(36,'data');out.setUint32(40,n*2,true);
+   for(let i=0;i<n;i++){const s=Math.max(-1,Math.min(1,ch[i]));out.setInt16(44+i*2,s<0?s*0x8000:s*0x7fff,true)}
+   try{ac.close()}catch(e){}
+   res(new Blob([out.buffer],{type:'audio/wav'}));
+  }catch(e){rej(e)}
+ });
+}
+function b64(blob){return new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(String(fr.result).split(',')[1]||'');fr.onerror=rej;fr.readAsDataURL(blob)})}
+async function transcribe(blob){
+ const data=await b64(blob);
+ const k=(typeof aiKey=='function'?aiKey():'')||localStorage.getItem('bg_key')||'';
+ if(!k)throw new Error('nokey');
+ const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+(typeof AIM!=='undefined'?AIM:'gemini-3.5-flash-lite')+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':k},body:JSON.stringify({contents:[{parts:[{text:'فرّغ هذا التسجيل الصوتي إلى نص عربي فقط، بدون أي تعليق أو ترقيم أو شرح. اكتب ما قاله المتحدث حرفيًا. لو مفيش كلام واضح اكتب: (صوت غير واضح).'},{inlineData:{mimeType:'audio/wav',data}}]}],generationConfig:{temperature:0}})});
+ const j=await r.json();
+ if(!r.ok){console.warn('voice api error',r.status,JSON.stringify(j).slice(0,300));throw new Error('api:'+r.status)}
+ const t=(((j.candidates||[])[0]||{}).content||{}).parts||[];
+ const txt=t.map(p=>p.text||'').join('').trim();
+ if(!txt)throw new Error('empty');
+ return txt;
+}
+async function startRec(){
+ const st=document.getElementById('cmsg');
+ try{stream=await getStream()}
+ catch(e){
+  console.warn('mic denied',e&&e.name,e&&e.message);
+  const n=(e&&(e.name||''))||'';
+  if(/NotAllowed|Permission/i.test(n))vnote('المتصفح مش مسموح له بالمايك. افتح إعدادات الموقع في كروم وفعّل المايك (Microphone)، ثم جرب تاني. أو اكتب طلبك.');
+  else if(/NotFound|Devices/i.test(n))vnote('مفيش مايك متاح على الجهاز. اكتب طلبك.');
+  else vnote('تعذر فتح المايك. اكتب طلبك.');
+  return;
+ }
+ try{
+  const m=mimePick();
+  rec=new MediaRecorder(stream,m?{mimeType:m}:undefined);
+  chunks=[];
+  rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+  rec.onstop=async()=>{
+   clearTimeout(stopTimer);clearInterval(timer);
+   try{stream.getTracks().forEach(t=>t.stop())}catch(e){}
+   setRec(false);
+   const type=(rec&&rec.mimeType)||'audio/webm';
+   let blob=new Blob(chunks,{type});
+   if(!blob.size){vnote('التسجيل فاضي. جرب تاني.');return}
+   vnote('BG بيسمع التسجيل…');
+   try{
+    let wav;try{wav=await wavFrom(await blob.arrayBuffer())}catch(e){console.warn('wav convert failed',e);wav=blob}
+    const txt=await transcribe(wav);
+    const cin=document.getElementById('cin');
+    cin.value=txt.replace(/^["'«»]+|["'«»]+$/g,'').trim();
+    vnote('');
+    if(document.getElementById('cmsg'))document.getElementById('cmsg').innerHTML='';
+   }catch(e){
+    console.warn('voice transcribe failed',e);
+    vnote(e.message=='nokey'?'ضع مفتاح Gemini في الإعدادات الأول عشان الصوت يشتغل. أو اكتب طلبك.':'تعذر تفريغ الصوت. جرب تاني أو اكتب طلبك.');
+   }
+  };
+  rec.start();
+  setRec(true);
+  let sec=0;timer=setInterval(()=>{sec++;if(sec>=60)stopRec()},1000);
+  stopTimer=setTimeout(()=>{if(rec&&rec.state=='recording')stopRec()},60000);
+  vnote('جاري التسجيل… اضغط المايك تاني لما تخلص.');
+ }catch(e){console.warn('recorder failed',e);try{stream.getTracks().forEach(t=>t.stop())}catch(x){}vnote('التسجيل الصوتي مش متاح على المتصفح ده. اكتب طلبك.')}
+}
+function stopRec(){try{if(rec&&rec.state!='inactive'){rec.stop();return}}catch(e){console.warn(e)}setRec(false)}
+mic().onclick=()=>{if(rec&&rec.state=='recording')stopRec();else startRec()};
 })();
 </script></body></html>
