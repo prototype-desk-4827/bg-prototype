@@ -29,18 +29,9 @@ tr.bad td{background:#fdecee}.fl{padding:9px 11px;margin:8px 0;background:#f8faf
 <textarea id="dins" dir="auto" placeholder="مثال: اكتب خطاب للمورد نطلب فيه موعد التوريد النهائي بالإشارة للخطاب السابق" style="width:100%;min-height:90px;box-sizing:border-box;font:inherit;border:1px solid #bcc;border-radius:8px;padding:8px"></textarea>
 <button class="go" onclick="draftSend()">أرسل</button> <button class="go" style="background:#777" onclick="draftClear()">محادثة جديدة</button><div id="dst" class="src"></div></div><div id="dchat"></div></div>
 <div class="pane" id="p5"><div class="card"><h3>مقارنة العروض بجدول الكميات والأسعار المرجعية</h3>الأسعار المرجعية تؤخذ من ملفاتك فقط (نشرة أسعار، مستخلص، ملف رسمي ترفعه). BG لا يخترع أسعار سوق ولا يبحث في الإنترنت.<br><select id="dboq" style="margin:6px 0"></select><label>حد التنبيه فوق السعر المرجعي %: <input type="text" id="dtol" value="10" style="width:70px"></label><br><button class="go" onclick="viewDecide()">قارن</button></div><div id="dcout"></div></div>
-<div class="pane" id="p3"><div class="card"><h3>الذكاء الاصطناعي (اختياري)</h3>النموذج: Gemini من Google، بمفتاح مجاني من AI Studio. المفتاح يتحفظ على جهازك فقط. عند الاستخدام يتبعت لـGoogle المقاطع المطلوبة فقط.<br><b>على المفتاح المجاني: مستندات وهمية فقط.</b> الخطة المجانية قد تستخدم المحتوى لتحسين منتجات Google. للمستندات الحقيقية لازم خطة مدفوعة بشروط عدم التدريب، وده قرار صاحب الشركة.<br><input type="text" id="akey" placeholder="AIza... أو AQ..." autocomplete="off"><button class="go" onclick="saveKey()">حفظ المفتاح</button><div id="ast" class="src"></div><label><input type="checkbox" id="okdummy"> أؤكد أن المستندات المستخدمة وهمية</label></div><div class="card"><h3>إيه اشتغل وإيه محتاج تطوير</h3><table>
-<tr><td class="ok">يعمل</td><td>استخراج بنود العقد والمناقصة (قيمة، مدة، غرامة، سقف، دفعة مقدمة، ضمان، صيانة، تأمين ابتدائي، موعد، تحكيم) مع سطر المصدر</td></tr>
-<tr><td class="ok">يعمل</td><td>تنبيهات مخاطر: غرامة بلا سقف، نسبة غرامة عالية، بنود ناقصة، موعد قريب</td></tr>
-<tr><td class="ok">يعمل</td><td>مقارنة الشروط بين العقد والمناقصة</td></tr>
-<tr><td class="ok">يعمل</td><td>جدول الكميات: فحص كمية × سعر، مجموع البنود، الإجمالي الكلي، تكرار، أصفار، وحدات ناقصة</td></tr>
-<tr><td class="ok">يعمل</td><td>بحث بالعربي مع اسم المستند والصفحة</td></tr>
-<tr><td class="no">يحتاج تطوير</td><td>قراءة PDF وWord وExcel والمسح الضوئي (OCR عربي)</td></tr>
-<tr><td class="no">يحتاج تطوير</td><td>فهم صياغات حرة وطويلة (يحتاج نموذج ذكاء اصطناعي، ولو للمستندات الحقيقية يلزم نسخة مدفوعة بشروط عدم التدريب)</td></tr>
-<tr><td class="no">يحتاج تطوير</td><td>مقارنة جدول الكميات بالعطاءات وأسعار السوق، وتحليل مواصفات فنية</td></tr>
-<tr><td class="no">لم يبدأ</td><td>الأرشفة والتصنيف الشامل، متابعة المشروعات، المشتريات، المراسلات</td></tr></table></div>
-<div class="card"><h3>حدود الدقة</h3>التحليل يقرأ الصيغ المتوقعة فقط. عبارة مكتوبة بشكل مختلف قد لا تُلتقط، لذلك "غير موجود" معناه "لم يُلتقط". الأرقام تُحسب حسابيا وهي دقيقة لما قرأه. لم يُجرَّب على مستندات حقيقية.</div>
-<div class="card"><h3>الحماية</h3>الصفحة تعمل كلها داخل المتصفح بلا خادم، ولا تخزن شيئا. لا يُرسل أي مستند لأي خدمة. عند التركيب على سيستم الشركة: صلاحيات حسب المستخدم، سجل استخدام، نسخ احتياطي، ومكان التخزين تحدده الشركة.</div></div>
+<div class="pane" id="p3"><div class="card"><h3>الذكاء الاصطناعي (اختياري)</h3><input type="text" id="akey" placeholder="AIza... أو AQ..." autocomplete="off"><button class="go" onclick="saveKey()">حفظ المفتاح</button><div id="ast" class="src"></div></div>
+
+</div>
 <script src="./3-jszip.min.js"></script><script src="./7-xlsx.full.min.js"></script><script src="./4-pdf.min.js"></script><script src="./6-tesseract.min.js"></script><script>const DOCS=[]; // empty workspace, no demo content
 const $=s=>document.querySelector(s);
 const mdPlain=s=>String(s).replace(/^\s*#{1,6}\s*/gm,'').replace(/\*\*(.+?)\*\*/g,'$1').replace(/__(.+?)__/g,'$1').replace(/^\s*[*-]\s+/gm,'- ').replace(/`/g,'');
@@ -243,12 +234,12 @@ async function aiAsk(prompt){const k=aiKey();if(!k)throw new Error('nokey');
  throw new Error('fail:'+last)}
 const AIERR=e=>e.message=='nokey'?'ضع مفتاح Gemini المجاني في تبويب الحالة أولا.':'الخدمة مشغولة أو المفتاح غير صالح. جرب بعد دقيقة.';
 const GUARD='أنت BG، مساعد لتحليل مستندات شركات المقاولات. أجب بالعربية فقط من المقاطع المعطاة، ولا تضف معلومة غير موجودة فيها. بعد كل معلومة اذكر المصدر بين قوسين بصيغة [اسم المستند، صفحة n]. لو الإجابة غير موجودة في المقاطع قل: لم أجد ذلك في المستندات. لا تحسب أرقاما من عندك.';
-async function aiSearch(){const q=$('#q').value.trim();if(!q)return;const box=$('#sres');if(!$('#okdummy').checked){box.innerHTML='<div class="card">أكد أن المستندات وهمية أولا (المربع تحت).</div>';return}
+async function aiSearch(){const q=$('#q').value.trim();if(!q)return;const box=$('#sres');
  const r=search(q,5);if(!r.length){box.innerHTML='<div class="card">لا نتيجة في المستندات المتاحة.</div>';return}
  box.innerHTML='<div class="card">BG بيفكر...</div>';
  const ctx=r.map((x,i)=>`[مقطع ${i+1}: ${x.c.d.name}، صفحة ${x.c.page}]\n${x.c.text}`).join('\n\n');
  try{const a=await aiAsk(GUARD+'\n\nالمقاطع:\n'+ctx+'\n\nالسؤال: '+q);box.innerHTML=`<div class="card"><h3>إجابة BG (مولّدة بالذكاء الاصطناعي، راجعها)</h3><div dir="auto">${mdHtml(a)}</div></div>`+r.map((x,i)=>`<div class="card"><b>[${i+1}] ${esc(x.c.d.name)}</b> · صفحة ${x.c.page}<div class="snip">${esc(x.c.text)}</div></div>`).join('')}catch(e){box.innerHTML=`<div class="card">${AIERR(e)}</div>`;doSearch()}}
-async function aiExplain(id){const out=$('#aiout');if(!$('#okdummy').checked){out.innerHTML='<div class="card">أكد أن المستندات وهمية أولا (تبويب الحالة).</div>';return}
+async function aiExplain(id){const out=$('#aiout');
  const a=analyze(id);out.innerHTML='<div class="card">BG بيقرا المستند...</div>';
  const txt=a.doc.pages.map((p,i)=>`[صفحة ${i+1}]\n${p}`).join('\n\n').slice(0,14000);
  const found=RULES.filter(r=>a.x[r.k]).map(r=>r.label+': '+a.x[r.k].val).join('\n');
@@ -486,7 +477,7 @@ async function buildContext(docs,instr,prog){const full=docs.map(docText).join('
   notes.push(await aiAsk(SYS+`\n\nالمطلوب من المستخدم: ${instr}\nاستخرج من الجزء التالي كل ما يفيد هذا الطلب (أرقام، مواعيد، شروط، أسماء، بنود) مع اسم المستند والصفحة بعد كل معلومة. لا تلخص بإفراط. لو لا شيء مفيد اكتب: لا شيء.\n\nالجزء:\n${parts[i]}`));await sleep(600)}
  return{ctx:'ملاحظات مستخرجة من قراءة كل المستندات بالكامل:\n'+notes.join('\n---\n'),mapped:true}}
 async function draftSend(){const instr=$('#dins').value.trim();if(!instr)return;const docs=chosen(),st=$('#dst');
- if(!$('#okdummy').checked){st.textContent='أكد أن المستندات وهمية أولا (تبويب الحالة).';return}
+
  CHAT.push({role:'user',text:instr});$('#dins').value='';drawChat();st.textContent='BG بيشتغل...';
  try{let ctx='',mapped=false;if(docs.length){const r=await buildContext(docs,instr,m=>st.textContent=m);ctx=r.ctx;mapped=r.mapped}
   const style=$('#dstyle').value,lang=$('#dlang').value;
@@ -555,7 +546,7 @@ function decideReport(){const r=decide({boq:$('#dboq').value,tol:+$('#dtol').val
  {h:'المقارنة',head:['الصنف','سعر مرجعي',...r.sup.map(s=>s.q.supplier)],rows:r.rows.map(x=>[x.name,x.ref?fmt(x.ref.price):'لا يوجد',...x.offers.map(o=>o?fmt(o.price)+(o.dev!=null?` (${o.dev>0?'+':''}${o.dev.toFixed(1)}%)`:''):'لا يوجد')]).concat([['الإجمالي المعروض','',...r.sup.map(s=>fmt(s.total))],['إجمالي قابل للمقارنة','',...r.sup.map(s=>s.adjTotal!=null?fmt(s.adjTotal):'غير ممكن')]])},
  {h:'التنبيهات',head:['المورد','التنبيه'],rows:r.sup.flatMap(s=>s.flags.map(f=>[s.q.supplier,f]))},
  {h:'التوصية (القرار لك)',head:['البند','التفاصيل'],rows:r.best?[['المورد المرشح',r.best.q.supplier],...r.reasons.map((x,i)=>['سبب '+(i+1),x])]:[['-','لا يمكن الترشيح']]}]}}
-async function decideMemo(){const box=$('#dmemo');if(!$('#okdummy').checked){box.textContent='أكد أن المستندات وهمية أولا (تبويب الحالة).';return}
+async function decideMemo(){const box=$('#dmemo');
  const r=decideReport();const tbl=r.sections.map(s=>s.h+'\n'+[s.head,...s.rows].map(x=>x.join(' | ')).join('\n')).join('\n\n');box.textContent='BG بيكتب...';
  try{const t=await aiAsk(SYS+'\n\nاكتب مذكرة توصية قصيرة وواضحة للإدارة بناء على جدول المقارنة التالي فقط. الأرقام محسوبة بالفعل: لا تغيّرها ولا تحسب غيرها ولا تضف أسعار سوق من عندك. اعرض الخيارات والأسباب ثم اذكر أن القرار للإدارة.\n\n'+tbl);box.innerHTML=`<textarea id="o9999" dir="auto" style="width:100%;min-height:220px;box-sizing:border-box;font:inherit;border:1px solid #bcc;border-radius:8px;padding:8px;margin-top:6px">${esc(mdPlain(t))}</textarea><button class="go" onclick="exportText('pdf',9999)">PDF</button> <button class="go" onclick="exportText('docx',9999)">Word</button>`}catch(e){box.textContent=AIERR(e)}}
 function drawDecide(){$('#dboq').innerHTML='<option value="">بدون جدول كميات</option>'+all().filter(d=>classify(d)=='جدول كميات').map(d=>`<option value="${d.id}">${esc(d.name)}</option>`).join('')}
@@ -730,7 +721,6 @@ function syncEmpty(){
 function note(h){msg.innerHTML=h?'<span>'+h+'</span>':'';if(h)setTimeout(()=>{msg.innerHTML=''},6000)}
 document.getElementById('cclip').onclick=()=>up.click();
 function sendIt(){const t=document.getElementById('cin').value.trim();if(window.ATT&&window.ATT.length){fileSend(t);return}if(!t)return;
- const ok=document.getElementById('okdummy');if(ok&&!ok.checked){note('أكد أن المستندات وهمية أولا <button onclick="document.getElementById(\'okdummy\').checked=true;document.getElementById(\'cmsg\').innerHTML=\'\'">أؤكد أنها وهمية</button>');return}
  document.getElementById('dins').value=t;document.getElementById('cin').value='';tab(4);draftSend()}
 document.getElementById('csnd').onclick=sendIt;document.getElementById('cin').addEventListener('keydown',e=>{if(e.key=='Enter')sendIt()});
 // mic is wired in voice.js (MediaRecorder -> Gemini audio)
@@ -772,6 +762,8 @@ table.cmp th{background:#F1EEE5;font-weight:600;font-size:12px}
 table.cmp tr.diff td{background:#FEF6E7}
 table.cmp tr.diff td:last-child{font-weight:600}
 table.cmp td:last-child{color:#7a3b00}
+table.cmp th small{display:block;font-weight:400;font-size:10px;color:#7a756a;margin-top:2px;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+table.cmp td,table.cmp th{max-width:130px;overflow-wrap:anywhere}
 `;
 document.head.appendChild(st);
 const inp=document.createElement('input');inp.type='file';inp.id='fup';inp.multiple=true;
@@ -846,7 +838,7 @@ function cmpTable(raw,files){
   const same=/^متطابق$/.test(diff)||(vals.length>1&&vals.every(v=>v===vals[0]));
   return `<tr class="${same?'':'diff'}"><td>${esc(it['بند']||'')}</td>`+files.map((f,i)=>`<td dir="auto">${vals[i]||'غير مذكور'}</td>`).join('')+`<td dir="auto">${esc(diff||(same?'متطابق':''))}</td></tr>`;
  }).join('');
- return `<div class="cmpwrap"><table class="cmp"><thead><tr><th>البند</th>${files.map(f=>`<th dir="auto">${esc(f.name)}</th>`).join('')}<th>الفرق</th></tr></thead><tbody>${rows}</tbody></table></div>`+(j['خلاصة']?`<p dir="auto" style="margin:10px 0 0"><b>الخلاصة:</b> ${esc(j['خلاصة'])}</p>`:'');
+ return `<div class="cmpwrap"><table class="cmp"><thead><tr><th>البند</th>${files.map((f,i)=>`<th dir="auto" title="${esc(f.name)}">ملف ${i+1}<small>${esc(f.name.replace(/\.[^.]+$/,'').slice(0,14))}</small></th>`).join('')}<th>الفرق</th></tr></thead><tbody>${rows}</tbody></table></div>`+(j['خلاصة']?`<p dir="auto" style="margin:10px 0 0"><b>الخلاصة:</b> ${esc(j['خلاصة'])}</p>`:'');
 }
 function vnote(h){var m=document.getElementById('cmsg');if(!m)return;m.innerHTML=h?'<span>'+h+'</span>':'';if(h)setTimeout(function(){m.innerHTML=''},7000)}
 // ---- voice input: record with MediaRecorder, transcribe with Gemini audio (free key)
