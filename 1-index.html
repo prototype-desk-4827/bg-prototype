@@ -442,7 +442,7 @@ const EN=(localStorage.getItem('bg_ui')||'ar')=='en';
 const st=document.createElement('style');st.textContent=`#sp{position:fixed;inset:0;z-index:99999;background:#fff;display:flex;align-items:center;justify-content:center;transition:opacity .6s}
 #sp.out{opacity:0}#sp video{width:100%;height:100%;object-fit:contain;background:#fff;opacity:0;transition:opacity .3s}#sp video.on{opacity:1}
 #sp button{position:absolute;border:0;font:inherit;cursor:pointer;border-radius:22px;padding:10px 20px;font-size:15px;font-family:system-ui,Tahoma,sans-serif}
-#sp .sk{top:14px;inset-inline-end:14px;background:#0b2a4acc;color:#fff}#sp .sn{bottom:28px;left:50%;transform:translateX(-50%);background:#ff1f2b;color:#fff;box-shadow:0 2px 14px #000a}`;
+#sp .sk{top:14px;inset-inline-end:14px;background:#EC0B0F;color:#fff}#sp .sn{bottom:28px;left:50%;transform:translateX(-50%);background:#ff1f2b;color:#fff;box-shadow:0 2px 14px #000a}`;
 document.head.appendChild(st);
 const el=document.createElement('div');el.id='sp';el.dir=EN?'ltr':'rtl';
 el.innerHTML=`<video playsinline muted preload="auto"></video><button class="sk">${EN?'Skip':'تخطي'}</button><button class="sn" style="display:none">${EN?'🔊 Tap for sound':'🔊 اضغط للصوت'}</button>`;
@@ -452,7 +452,7 @@ const end=()=>{if(done)return;done=true;try{v.pause()}catch(e){}el.classList.add
 el.querySelector('.sk').onclick=e=>{e.stopPropagation();end()};
 v.onended=()=>setTimeout(end,300);v.onerror=end;
 sn.onclick=e=>{e.stopPropagation();v.muted=false;v.currentTime=0;v.play().catch(()=>{});sn.style.display='none'};
-v.preload='auto';v.src=window.SPLASH_VIDEO||'BG-splash.mp4';
+v.preload='auto';v.src='./1-BG-splash.mp4?v=6';
 let started=false;
 const go=()=>{if(started||done)return;started=true;
  v.muted=false;
@@ -494,7 +494,7 @@ async function draftSend(){const instr=$('#dins').value.trim();if(!instr)return;
   const p=SYS+`\n\nالأسلوب المطلوب: ${style}\nاللغة: ${lang=='auto'?'بنفس لغة طلب المستخدم':lang=='ar'?'العربية':'English'}\n\n${ctx?'المستندات:\n'+ctx:'لا توجد مستندات مختارة. لا تذكر وقائع عن مستندات.'}\n\n${hist?'المحادثة السابقة:\n'+hist+'\n\n':''}طلب المستخدم الآن: ${instr}`;
   const a=await aiAsk(p);CHAT.push({role:'bg',text:a,mapped});st.textContent=mapped?'تمت قراءة المستندات كاملة على أجزاء.':'';drawChat()}
  catch(e){CHAT.pop();st.textContent=AIERR(e);drawChat()}}
-function drawChat(){$('#dchat').innerHTML=CHAT.map((m,i)=>m.role=='user'?`<div class="ub"><span dir="auto">${esc(m.text)}</span></div>`:`<div class="card"><b>BG</b> <small>(مولّد بالذكاء الاصطناعي، راجعه)</small><textarea id="o${i}" dir="auto" style="width:100%;min-height:200px;box-sizing:border-box;font:inherit;border:1px solid #bcc;border-radius:8px;padding:8px;margin-top:6px">${esc(mdPlain(m.text))}</textarea><button class="go" onclick="exportText('pdf',${i})">PDF</button> <button class="go" onclick="exportText('docx',${i})">Word</button> <button class="go" style="background:#555" onclick="navigator.clipboard&&navigator.clipboard.writeText($('#o${i}').value)">نسخ</button></div>`).join('')}
+function drawChat(){$('#dchat').innerHTML=CHAT.map((m,i)=>m.role=='user'?`<div class="ub"><span dir="auto">${esc(m.text)}</span></div>`:m.table?`<div class="card"><b>BG</b> <small>(مولّد بالذكاء الاصطناعي، راجعه)</small>${m.table}<div style="margin-top:8px"><button class="go" onclick="exportText('pdf',${i})">PDF</button> <button class="go" onclick="exportText('docx',${i})">Word</button></div><textarea id="o${i}" style="display:none">${esc(mdPlain(m.text))}</textarea></div>`:`<div class="card"><b>BG</b> <small>(مولّد بالذكاء الاصطناعي، راجعه)</small><textarea id="o${i}" dir="auto" style="width:100%;min-height:200px;box-sizing:border-box;font:inherit;border:1px solid #bcc;border-radius:8px;padding:8px;margin-top:6px">${esc(mdPlain(m.text))}</textarea><button class="go" onclick="exportText('pdf',${i})">PDF</button> <button class="go" onclick="exportText('docx',${i})">Word</button> <button class="go" style="background:#555" onclick="navigator.clipboard&&navigator.clipboard.writeText($('#o${i}').value)">نسخ</button></div>`).join('')}
 function textModel(i){const t=$('#o'+i).value;const en=(t.match(/[A-Za-z]/g)||[]).length>(t.match(/[\u0600-\u06FF]/g)||[]).length*1.5;return{en,title:en?'BG draft':'مسودة من BG',paras:t.split(/\n+/).filter(s=>s.trim())}}
 function exportText(kind,i){const m=textModel(i);if(kind=='pdf'){const w=window.open('','_blank');if(!w){alert('اسمح بالنوافذ المنبثقة');return}const al=m.en?'left':'right';w.document.write(`<!doctype html><html dir="${m.en?'ltr':'rtl'}"><head><meta charset="utf-8"><title>${esc(m.title)}</title><style>body{font-family:'Noto Naskh Arabic',Tahoma,Arial,sans-serif;margin:32px;line-height:1.8;font-size:15px;text-align:${al}}p{margin:0 0 10px}</style></head><body>${m.paras.map(p=>`<p dir="auto">${esc(p)}</p>`).join('')}</body></html>`);w.document.close();w.onload=()=>w.print();setTimeout(()=>{try{w.print()}catch(e){}},600)}
  else textDOCX(m)}
@@ -729,7 +729,7 @@ function syncEmpty(){
 }
 function note(h){msg.innerHTML=h?'<span>'+h+'</span>':'';if(h)setTimeout(()=>{msg.innerHTML=''},6000)}
 document.getElementById('cclip').onclick=()=>up.click();
-function sendIt(){const t=document.getElementById('cin').value.trim();if(!t)return;
+function sendIt(){const t=document.getElementById('cin').value.trim();if(window.ATT&&window.ATT.length){fileSend(t);return}if(!t)return;
  const ok=document.getElementById('okdummy');if(ok&&!ok.checked){note('أكد أن المستندات وهمية أولا <button onclick="document.getElementById(\'okdummy\').checked=true;document.getElementById(\'cmsg\').innerHTML=\'\'">أؤكد أنها وهمية</button>');return}
  document.getElementById('dins').value=t;document.getElementById('cin').value='';tab(4);draftSend()}
 document.getElementById('csnd').onclick=sendIt;document.getElementById('cin').addEventListener('keydown',e=>{if(e.key=='Enter')sendIt()});
@@ -753,4 +753,99 @@ const wr=window.drawDocs;window.drawDocs=function(){wr();try{drawHome()}catch(e)
 // English entries
 if(typeof UID!='undefined'){[['أهلا، إيه اللي تحب نعمله؟','Hi, what would you like to do?'],['جداول الكميات','BOQ sheets'],['العقود','Contracts'],['مقارنة العروض','Compare quotes'],['تلخيص ومخاطر وبنود غائبة','Summaries, risks and missing clauses'],['مراجعة الحسابات والفروق','Check the math and differences'],['أسعار الموردين جنب بعض','Supplier prices side by side'],['نقاط الخطر وإعدادات الذكاء','Risk points and AI settings'],['اسأل BG وكتابة الخطابات','Ask BG and draft letters'],['ابحث وشوف المصدر','Search and see the source'],['آخر المستندات','Recent documents'],['الرئيسية','Home'],['خيارات الأسلوب واللغة','Style and language options'],['محادثة جديدة','New chat'],['أؤكد أنها وهمية','I confirm they are dummy'],['أكد أن المستندات وهمية أولا','Confirm the documents are dummy first'],['اسأل BG أو اكتب طلبك…','Ask BG or type your request…'],['تعذر التسجيل الصوتي، اكتب طلبك','Voice input failed, type your request']].forEach(x=>UID.push(x));UID.sort((a,b)=>b[0].length-a[0].length)}
 })();
+// ---- file upload in the composer: PDF / DOCX / TXT, read in the browser only
+window.ATT=[];
+(function(){
+const st=document.createElement('style');st.textContent=`
+#att{display:none;flex:1 1 100%;order:-2;gap:6px;flex-wrap:wrap;margin:0 0 8px}
+#att.on{display:flex}
+body.inp #cbar{flex-wrap:wrap}
+body.inp #att{margin-bottom:6px}
+#att .fl{display:inline-flex;align-items:center;gap:6px;background:#EFEAD9;border:1px solid #E2DDCE;border-radius:99px;padding:5px 10px;font-size:12px;color:#1c1917;max-width:100%}
+#att .fl b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:150px}
+#att .fl i{cursor:pointer;font-style:normal;color:#8a8375;font-size:14px;line-height:1}
+#att .fl.busy{opacity:.65}
+.cmpwrap{overflow-x:auto;margin-top:8px}
+table.cmp{border-collapse:collapse;width:100%;font-size:12.5px;min-width:300px}
+table.cmp th,table.cmp td{border:1px solid #ddd6c4;padding:7px 8px;text-align:right;vertical-align:top}
+table.cmp th{background:#F1EEE5;font-weight:600;font-size:12px}
+table.cmp tr.diff td{background:#FEF6E7}
+table.cmp tr.diff td:last-child{font-weight:600}
+table.cmp td:last-child{color:#7a3b00}
+`;
+document.head.appendChild(st);
+const inp=document.createElement('input');inp.type='file';inp.id='fup';inp.multiple=true;
+inp.accept='.pdf,.docx,.txt,application/pdf,text/plain,application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+inp.style.cssText='position:fixed;left:-9999px;width:1px;height:1px;opacity:0';document.body.appendChild(inp);
+const bar=document.getElementById('cbar');const strip=document.createElement('div');strip.id='att';bar.insertBefore(strip,bar.firstChild);
+function draw(){
+ strip.classList.toggle('on',ATT.length>0);
+ strip.innerHTML=ATT.map((f,i)=>`<span class="fl${f.busy?' busy':''}"><b dir="auto">${esc(f.name)}</b><i data-i="${i}">×</i></span>`).join('');
+ strip.querySelectorAll('i').forEach(x=>x.onclick=()=>{ATT.splice(+x.dataset.i,1);draw()});
+ const cin=document.getElementById('cin');
+ if(ATT.length>1){cin.placeholder='اسأل عن الملفات أو اطلب مقارنة…'}
+ else if(ATT.length==1){cin.placeholder='اسأل BG عن الملف المرفق…'}
+ else{cin.placeholder='اسأل BG أو اكتب طلبك…'}
+}
+inp.onchange=async()=>{
+ const fs=[...inp.files];inp.value='';
+ for(const f of fs){
+  const low=f.name.toLowerCase();
+  if(!/\.(pdf|docx|txt)$/.test(low)){note('الملفات المسموحة: PDF أو DOCX أو TXT');continue}
+  if(f.size>25*1024*1024){note('الملف أكبر من 25 ميجا');continue}
+  const rec={name:f.name,busy:true,text:''};ATT.push(rec);draw();
+  try{const r=await readFile(f,p=>{rec.busy=true;draw()});rec.text=(r.pages||[]).join('\n\n');rec.pages=(r.pages||[]).length;rec.busy=false;
+   if(rec.text.replace(/\s/g,'').length<10){note('الملف مفيش فيه نص مقروء — يمكن يكون صورة أو محمي.');ATT.splice(ATT.indexOf(rec),1)}
+  }catch(e){console.warn('file read failed',f.name,e);ATT.splice(ATT.indexOf(rec),1);note('تعذر قراءة الملف. جرب ملف تاني.')}
+  draw();
+ }
+};
+document.getElementById('cclip').onclick=()=>inp.click();
+})();
+const FMAX=40000;
+function attCtx(){return ATT.map(f=>`[ملف: ${f.name}]\n`+(f.text||'').slice(0,FMAX)).join('\n\n')}
+async function fileSend(q){
+ if(!ATT.length)return false;
+ const files=ATT.slice();
+ tab(4);
+ const st=document.getElementById('dst');
+ CHAT.push({role:'user',text:(q?q:'')+(files.length>1?'\n📎 مقارنة: ':'\n📎 ')+files.map(f=>f.name).join('، ')});
+ document.getElementById('cin').value='';drawChat();
+ st.textContent=files.length>1?'BG بيقارن الملفات...':'BG بيقرا الملف...';
+ try{
+  if(files.length>1){
+   const p=`أنت BG، مساعد شركة مقاولات. عندك ${files.length} ملفات. قارن بينها بندًا بندًا.${q?'\nطلب المستخدم: '+q:''}
+أرجع JSON فقط بدون أي كلام قبله أو بعده، بالشكل:
+{"عنوان":"...","بنود":[{"بند":"...","قيم":["...","..."],"فرق":"..."}],"خلاصة":"..."}
+قواعد صارمة: عدد عناصر "قيم" لازم يساوي عدد الملفات وبنفس ترتيبها. لو البند غير موجود في ملف اكتب "غير مذكور". لا تخترع أرقامًا أو بنودًا غير موجودة. "فرق" جملة قصيرة تشرح الفرق أو تكتب "متطابق".
+الملفات بالترتيب:
+`+files.map((f,i)=>`### ملف ${i+1}: ${f.name}\n`+(f.text||'').slice(0,FMAX)).join('\n\n');
+   const raw=await aiAsk(p);
+   CHAT.push({role:'bg',text:raw,table:cmpTable(raw,files)});st.textContent='';drawChat();
+  }else{
+   const f=files[0];
+   const p=`أنت BG، مساعد شركة مقاولات. اقرأ نص الملف المرفق وأجب عن طلب المستخدم بالعربية فقط من نص الملف، واذكر [اسم الملف] بعد كل معلومة. لو المعلومة غير موجودة قل: لم أجد ذلك في الملف. لا تخترع أرقامًا.
+اسم الملف: ${f.name}
+نص الملف:
+${(f.text||'').slice(0,FMAX*2)}
+
+طلب المستخدم: ${q||'لخص لي أهم ما في الملف: الأطراف، المواعيد، المبالغ، والالتزامات.'}`;
+   const a=await aiAsk(p);
+   CHAT.push({role:'bg',text:a});st.textContent='';drawChat();
+  }
+  ATT.length=0;document.getElementById('att').classList.remove('on');document.getElementById('att').innerHTML='';document.getElementById('cin').placeholder='اسأل BG أو اكتب طلبك…';
+ }catch(e){console.warn('file send failed',e);CHAT.pop();st.textContent=AIERR(e);drawChat()}
+ return true;
+}
+function cmpTable(raw,files){
+ let j=null;try{j=JSON.parse(raw.replace(/^[^{]*/,'').replace(/[^}]*$/,''))}catch(e){console.warn('cmp json parse failed',e,raw.slice(0,200))}
+ if(!j||!Array.isArray(j['بنود'])||!j['بنود'].length)return '';
+ const rows=j['بنود'].map(it=>{
+  const vals=(it['قيم']||[]).map(v=>esc(String(v==null?'غير مذكور':v)));
+  const diff=(it['فرق']||'').trim();
+  const same=/^متطابق$/.test(diff)||(vals.length>1&&vals.every(v=>v===vals[0]));
+  return `<tr class="${same?'':'diff'}"><td>${esc(it['بند']||'')}</td>`+files.map((f,i)=>`<td dir="auto">${vals[i]||'غير مذكور'}</td>`).join('')+`<td dir="auto">${esc(diff||(same?'متطابق':''))}</td></tr>`;
+ }).join('');
+ return `<div class="cmpwrap"><table class="cmp"><thead><tr><th>البند</th>${files.map(f=>`<th dir="auto">${esc(f.name)}</th>`).join('')}<th>الفرق</th></tr></thead><tbody>${rows}</tbody></table></div>`+(j['خلاصة']?`<p dir="auto" style="margin:10px 0 0"><b>الخلاصة:</b> ${esc(j['خلاصة'])}</p>`:'');
+}
 </script></body></html>
