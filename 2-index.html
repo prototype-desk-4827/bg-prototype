@@ -707,6 +707,40 @@ body.cb #cbar{display:flex}
 @media(min-width:760px){.hg{grid-template-columns:repeat(3,1fr)}#home,.pane{max-width:900px}.fcd{width:132px;min-height:84px}#cbar{border-radius:20px 20px 0 0;left:50%;right:auto;width:900px;transform:translateX(-50%)}#cmsg{bottom:74px}}
 @media print{#cbar,#home,#backbar,#cmsg{display:none}}`;
 document.head.appendChild(Object.assign(document.createElement('style'),{textContent:css}));
+// Cream theme (Claude-like): warm paper background, kept blue header and logo.
+const cream=`
+:root{--bg:#F1EEE5;--line:#E2DDCE;--card:#FAF9F5}
+body{background:#F1EEE5}
+.card{background:var(--card);border-color:#E4DFD2;box-shadow:0 1px 3px #6b5b3a12,0 4px 14px #6b5b3a0a}
+.hc{background:var(--card);box-shadow:0 1px 3px #6b5b3a1a}
+.hc .i{background:#EDE8DA!important}
+.hh{color:#2b2317}
+#backbar{background:#F1EEE5;border-bottom:1px solid #E2DDCE}
+#cbar{background:#F1EEE5;border-top:1px solid #E2DDCE}
+#cbar input{background:var(--card);border:1px solid #E2DDCE}
+#cclip{background:#E9E4D6}
+#cmsg span{background:#FBF6E3;color:#6b4e00;border:1px solid #E7DDB8}
+#dlist{background:transparent}
+.fcd{background:var(--card);border-color:#DDD6C4;box-shadow:0 1px 3px #6b5b3a14}
+.fcd .fn{color:#2b2317}
+.ub{background:#E7E2D3;color:#1c1917;border:1px solid #DCD5C2}
+.opts select,.opts input,select,input[type=text],textarea{background:var(--card)}
+.cnew{background:#EDE8DA;color:#1565c0}
+.warn{background:#FBF6E3}
+table{background:var(--card)}
+#home{padding-top:12px}
+/* red brand header, a deeper maroon than the vivid red of the logo */
+header{background:linear-gradient(135deg,#6B1A1A,#8E2B22)!important}
+#backbar button{background:#7A2320}
+#backbar span{color:#7A2320}
+h3{color:#7A2320}
+.hh{color:#2b2317}
+.tb button.on{background:#7A2320}
+.lg button.on{color:#7A2320}
+.logo img{box-shadow:0 0 10px #ffffff44}
+@media print{body{background:#fff}}`;
+document.head.appendChild(Object.assign(document.createElement('style'),{textContent:cream}));
+
 const up=document.querySelector('input[type=file]');up.closest('.card').classList.add('oldup');document.querySelector('.tb').classList.add('oldtb');
 // home
 const cards=[[0,'doc','العقود','تلخيص ومخاطر وبنود غائبة'],[1,'boq','جداول الكميات','مراجعة الحسابات والفروق'],[5,'cmp','مقارنة العروض','أسعار الموردين جنب بعض'],[3,'sh','الحالة والحماية','نقاط الخطر وإعدادات الذكاء'],[4,'wr','صياغة وفهم','اسأل BG وكتابة الخطابات'],[2,'se','بحث بمصادر','ابحث وشوف المصدر']];
