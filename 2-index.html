@@ -557,7 +557,7 @@ const end=()=>{if(done)return;done=true;try{v.pause()}catch(e){}el.classList.add
 el.querySelector('.sk').onclick=e=>{e.stopPropagation();end()};
 v.onended=()=>setTimeout(end,300);v.onerror=end;
 sn.onclick=e=>{e.stopPropagation();v.muted=false;v.currentTime=0;v.play().catch(()=>{});sn.style.display='none'};
-v.src=window.SPLASH_VIDEO||'./1-BG-splash.mp4?v=2';
+v.src=window.SPLASH_VIDEO||'./1-BG-splash.mp4?v=3';
 v.muted=false;
 v.play().then(()=>{}).catch(()=>{v.muted=true;v.play().catch(end);sn.style.display=''});
 setTimeout(end,15000);
