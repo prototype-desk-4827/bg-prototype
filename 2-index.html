@@ -585,7 +585,7 @@ const SYS=`أنت BG، زميل خبير في العقود والمناقصات 
 6) لا تعطِ رأيا قانونيا ملزما. في الأمور القانونية نبّه إلى مراجعة مستشار قانوني.
 7) القرار النهائي للمستخدم. اعرض الخيارات بأسبابها.`;
 function chosen(){return [...document.querySelectorAll('.dsel:checked')].map(c=>all().find(d=>d.id==c.value)).filter(Boolean)}
-function drawDocs(){$('#dlist').innerHTML=all().map(d=>`<label style="display:block;padding:3px 0"><input type="checkbox" class="dsel" value="${d.id}"> ${esc(d.name)}</label>`).join('')}
+function drawDocs(){$('#dlist').innerHTML=all().map(d=>`<label class="fcd"><input type="checkbox" class="dsel" value="${d.id}"><span class="fn">${esc(d.name)}</span><i>${((d.name.match(/\.([A-Za-z]{2,4})$/)||[])[1]||'DOC').toUpperCase()}</i></label>`).join('')}
 async function buildContext(docs,instr,prog){const full=docs.map(docText).join('\n\n=====\n\n');if(full.length<=LIMIT)return{ctx:full,mapped:false};
  const parts=[];for(const d of docs){const t=docText(d);for(let i=0;i<t.length;i+=CH)parts.push(t.slice(i,i+CH))}
  const notes=[];for(let i=0;i<parts.length;i++){prog&&prog(`قراءة الجزء ${i+1} من ${parts.length}...`);
@@ -600,7 +600,7 @@ async function draftSend(){const instr=$('#dins').value.trim();if(!instr)return;
   const p=SYS+`\n\nالأسلوب المطلوب: ${style}\nاللغة: ${lang=='auto'?'بنفس لغة طلب المستخدم':lang=='ar'?'العربية':'English'}\n\n${ctx?'المستندات:\n'+ctx:'لا توجد مستندات مختارة. لا تذكر وقائع عن مستندات.'}\n\n${hist?'المحادثة السابقة:\n'+hist+'\n\n':''}طلب المستخدم الآن: ${instr}`;
   const a=await aiAsk(p);CHAT.push({role:'bg',text:a,mapped});st.textContent=mapped?'تمت قراءة المستندات كاملة على أجزاء.':'';drawChat()}
  catch(e){CHAT.pop();st.textContent=AIERR(e);drawChat()}}
-function drawChat(){$('#dchat').innerHTML=CHAT.map((m,i)=>m.role=='user'?`<div class="card" style="background:#e8f0fe"><b>أنت:</b> <span dir="auto">${esc(m.text)}</span></div>`:`<div class="card"><b>BG</b> <small>(مولّد بالذكاء الاصطناعي، راجعه)</small><textarea id="o${i}" dir="auto" style="width:100%;min-height:200px;box-sizing:border-box;font:inherit;border:1px solid #bcc;border-radius:8px;padding:8px;margin-top:6px">${esc(mdPlain(m.text))}</textarea><button class="go" onclick="exportText('pdf',${i})">PDF</button> <button class="go" onclick="exportText('docx',${i})">Word</button> <button class="go" style="background:#555" onclick="navigator.clipboard&&navigator.clipboard.writeText($('#o${i}').value)">نسخ</button></div>`).join('')}
+function drawChat(){$('#dchat').innerHTML=CHAT.map((m,i)=>m.role=='user'?`<div class="ub"><span dir="auto">${esc(m.text)}</span></div>`:`<div class="card"><b>BG</b> <small>(مولّد بالذكاء الاصطناعي، راجعه)</small><textarea id="o${i}" dir="auto" style="width:100%;min-height:200px;box-sizing:border-box;font:inherit;border:1px solid #bcc;border-radius:8px;padding:8px;margin-top:6px">${esc(mdPlain(m.text))}</textarea><button class="go" onclick="exportText('pdf',${i})">PDF</button> <button class="go" onclick="exportText('docx',${i})">Word</button> <button class="go" style="background:#555" onclick="navigator.clipboard&&navigator.clipboard.writeText($('#o${i}').value)">نسخ</button></div>`).join('')}
 function textModel(i){const t=$('#o'+i).value;const en=(t.match(/[A-Za-z]/g)||[]).length>(t.match(/[\u0600-\u06FF]/g)||[]).length*1.5;return{en,title:en?'BG draft':'مسودة من BG',paras:t.split(/\n+/).filter(s=>s.trim())}}
 function exportText(kind,i){const m=textModel(i);if(kind=='pdf'){const w=window.open('','_blank');if(!w){alert('اسمح بالنوافذ المنبثقة');return}const al=m.en?'left':'right';w.document.write(`<!doctype html><html dir="${m.en?'ltr':'rtl'}"><head><meta charset="utf-8"><title>${esc(m.title)}</title><style>body{font-family:'Noto Naskh Arabic',Tahoma,Arial,sans-serif;margin:32px;line-height:1.8;font-size:15px;text-align:${al}}p{margin:0 0 10px}</style></head><body>${m.paras.map(p=>`<p dir="auto">${esc(p)}</p>`).join('')}</body></html>`);w.document.close();w.onload=()=>w.print();setTimeout(()=>{try{w.print()}catch(e){}},600)}
  else textDOCX(m)}
@@ -665,4 +665,81 @@ async function decideMemo(){const box=$('#dmemo');if(!$('#okdummy').checked){box
  const r=decideReport();const tbl=r.sections.map(s=>s.h+'\n'+[s.head,...s.rows].map(x=>x.join(' | ')).join('\n')).join('\n\n');box.textContent='BG بيكتب...';
  try{const t=await aiAsk(SYS+'\n\nاكتب مذكرة توصية قصيرة وواضحة للإدارة بناء على جدول المقارنة التالي فقط. الأرقام محسوبة بالفعل: لا تغيّرها ولا تحسب غيرها ولا تضف أسعار سوق من عندك. اعرض الخيارات والأسباب ثم اذكر أن القرار للإدارة.\n\n'+tbl);box.innerHTML=`<textarea id="o9999" dir="auto" style="width:100%;min-height:220px;box-sizing:border-box;font:inherit;border:1px solid #bcc;border-radius:8px;padding:8px;margin-top:6px">${esc(mdPlain(t))}</textarea><button class="go" onclick="exportText('pdf',9999)">PDF</button> <button class="go" onclick="exportText('docx',9999)">Word</button>`}catch(e){box.textContent=AIERR(e)}}
 function drawDecide(){$('#dboq').innerHTML='<option value="">بدون جدول كميات</option>'+all().filter(d=>classify(d)=='جدول كميات').map(d=>`<option value="${d.id}">${esc(d.name)}</option>`).join('')}
+// Claude-style layer: home cards, chat screen with file cards, bottom bar. Logic of the app is unchanged.
+(function(){
+const I=(d,c)=>`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const ic={doc:I('<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>','#1565c0'),
+boq:I('<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>','#2e7d32'),
+cmp:I('<path d="M12 3v18M5 21h14M5 7h14M5 7l-3 7a3 3 0 0 0 6 0zM19 7l-3 7a3 3 0 0 0 6 0z"/>','#e65100'),
+sh:I('<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>','#c62828'),
+wr:I('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/>','#6a3fb5'),
+se:I('<circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/>','#1565c0'),
+clip:I('<path d="M20 11l-8 8a5 5 0 0 1-7-7l9-9a3.5 3.5 0 0 1 5 5l-9 9a2 2 0 0 1-3-3l8-8"/>','#1976d2'),
+mic:I('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>','#fff'),
+send:I('<path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/>','#fff'),
+home:I('<path d="M3 11l9-8 9 8M5 10v10h14V10"/>','#fff')};
+const css=`
+body{padding-bottom:84px}
+.oldup,.oldtb{display:none!important}
+#home{padding:14px 12px}.hh{font-size:17px;margin:4px 4px 12px;color:var(--navy)}
+.hg{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.hc{background:#fff;border:0;border-radius:18px;padding:14px;min-height:118px;box-shadow:0 1px 4px #0b2a4a1a;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;font:inherit;text-align:start;color:var(--ink);cursor:pointer}
+.hc:active{transform:scale(.98)}.hc .i{width:42px;height:42px;border-radius:12px;display:grid;place-items:center}.hc b{font-size:15px;display:block}.hc small{color:var(--mut);font-size:11.5px;line-height:1.4}
+#backbar{display:none;align-items:center;gap:8px;padding:8px 12px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:6}
+#backbar button{border:0;background:var(--navy);color:#fff;border-radius:99px;padding:7px 14px 7px 12px;font:inherit;font-size:13px;display:flex;gap:6px;align-items:center;cursor:pointer}#backbar button svg{width:16px;height:16px}
+#backbar span{font-weight:700;color:var(--navy);font-size:14px}
+body.inp #backbar{display:flex}
+#cbar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:9px 10px calc(10px + env(safe-area-inset-bottom,0px));display:none;gap:8px;align-items:center;z-index:20;max-width:980px;margin:0 auto}
+body.cb #cbar{display:flex}
+#cbar input{flex:1;min-width:0;border:0;background:#eef2f7;border-radius:99px;padding:12px 16px;font:inherit;font-size:14px}
+#cbar button{width:44px;height:44px;border-radius:50%;border:0;flex:none;display:grid;place-items:center;cursor:pointer}
+#cclip{background:#e8eef7}#cmic{background:#ff1f2f}#csnd{background:var(--blue)}
+#cmsg{position:fixed;left:0;right:0;bottom:70px;text-align:center;z-index:19;font-size:12.5px;padding:0 12px}#cmsg span{background:#fff8e1;color:#7a5a00;border-radius:12px;padding:6px 12px;display:inline-block;box-shadow:0 1px 4px #0002}#cmsg button{border:0;background:var(--blue);color:#fff;border-radius:99px;padding:3px 12px;font:inherit;margin-inline-start:6px;cursor:pointer}
+#dlist{display:flex;flex-wrap:wrap;gap:12px;max-height:none!important;overflow:visible!important;padding:6px 2px 12px}
+.fcd{position:relative;width:104px;min-height:74px;background:#fff;border:2px solid #cfe0f3;border-radius:12px;display:flex;align-items:center;justify-content:center;text-align:center;padding:6px 6px 12px;box-shadow:0 1px 4px #0001;cursor:pointer}
+.fcd input{position:absolute;opacity:0;pointer-events:none}.fcd .fn{font-size:11.5px;font-weight:700;color:#1565c0;line-height:1.35;word-break:break-word;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.fcd i{position:absolute;bottom:-8px;font-style:normal;background:#1976d2;color:#fff;font-size:9px;padding:1px 8px;border-radius:99px}
+.fcd:has(input:checked){border-color:#ff1f2f;background:#fff5f5;box-shadow:0 0 0 3px #ff1f2f22}
+.ub{background:#0b2a4a;color:#fff;border-radius:16px 16px 4px 16px;padding:10px 14px;margin:12px 0 8px;max-width:88%;margin-inline-start:auto;font-size:14px;width:fit-content}
+#dchat .card{border-radius:16px}#dchat .card::before{content:"✺";color:#e0623a;font-size:20px;display:block}
+.opts{margin:4px 2px 8px;font-size:13px;color:var(--mut)}.opts summary{cursor:pointer;padding:4px 0}.opts select{margin:4px 0}
+.cnew{border:0;background:#e3f0ff;color:#1565c0;border-radius:99px;padding:6px 14px;font:inherit;font-size:12.5px;cursor:pointer;margin:2px 0 8px}
+@media(min-width:760px){.hg{grid-template-columns:repeat(3,1fr)}#home,.pane{max-width:900px}.fcd{width:132px;min-height:84px}#cbar{border-radius:20px 20px 0 0;left:50%;right:auto;width:900px;transform:translateX(-50%)}#cmsg{bottom:74px}}
+@media print{#cbar,#home,#backbar,#cmsg{display:none}}`;
+document.head.appendChild(Object.assign(document.createElement('style'),{textContent:css}));
+const up=document.querySelector('input[type=file]');up.closest('.card').classList.add('oldup');document.querySelector('.tb').classList.add('oldtb');
+// home
+const cards=[[0,'doc','العقود','تلخيص ومخاطر وبنود غائبة'],[1,'boq','جداول الكميات','مراجعة الحسابات والفروق'],[5,'cmp','مقارنة العروض','أسعار الموردين جنب بعض'],[3,'sh','الحالة والحماية','نقاط الخطر وإعدادات الذكاء'],[4,'wr','صياغة وفهم','اسأل BG وكتابة الخطابات'],[2,'se','بحث بمصادر','ابحث وشوف المصدر']];
+const home=document.createElement('div');home.id='home';home.className='pane';
+home.innerHTML='<h2 class="hh">أهلا، إيه اللي تحب نعمله؟</h2><div class="hg">'+cards.map(c=>`<button class="hc" onclick="tab(${c[0]})"><span class="i" style="background:#eef3fb">${ic[c[1]]}</span><span><b>${c[2]}</b><small>${c[3]}</small></span></button>`).join('')+'</div><div class="card"><h3>آخر المستندات</h3><div id="hdocs"></div></div>';
+document.querySelector('.tb').after(home);
+const bb=document.createElement('div');bb.id='backbar';bb.innerHTML=`<button onclick="goHome()">${ic.home}<span style="color:#fff;font-weight:600;font-size:13px">الرئيسية</span></button><span id="ptitle"></span>`;document.querySelector('.tb').after(bb);
+const names={0:'العقود',1:'جداول الكميات',2:'بحث بمصادر',3:'الحالة والحماية',4:'صياغة وفهم',5:'مقارنة العروض'};
+// bottom bar
+const cb=document.createElement('div');cb.id='cbar';cb.innerHTML=`<button id="cclip" aria-label="attach">${ic.clip}</button><input id="cin" type="text" dir="auto" placeholder="اسأل BG أو اكتب طلبك…"><button id="cmic" aria-label="mic">${ic.mic}</button><button id="csnd" aria-label="send">${ic.send}</button>`;document.body.appendChild(cb);
+const msg=document.createElement('div');msg.id='cmsg';document.body.appendChild(msg);
+function note(h){msg.innerHTML=h?'<span>'+h+'</span>':'';if(h)setTimeout(()=>{msg.innerHTML=''},6000)}
+document.getElementById('cclip').onclick=()=>up.click();
+function sendIt(){const t=document.getElementById('cin').value.trim();if(!t)return;
+ const ok=document.getElementById('okdummy');if(ok&&!ok.checked){note('أكد أن المستندات وهمية أولا <button onclick="document.getElementById(\'okdummy\').checked=true;document.getElementById(\'cmsg\').innerHTML=\'\'">أؤكد أنها وهمية</button>');return}
+ document.getElementById('dins').value=t;document.getElementById('cin').value='';tab(4);draftSend()}
+document.getElementById('csnd').onclick=sendIt;document.getElementById('cin').addEventListener('keydown',e=>{if(e.key=='Enter')sendIt()});
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(!SR)document.getElementById('cmic').style.display='none';else document.getElementById('cmic').onclick=()=>{try{const r=new SR();r.lang=window.UILANG=='en'?'en-US':'ar-EG';r.onresult=e=>{document.getElementById('cin').value=e.results[0][0].transcript};r.onerror=()=>note('تعذر التسجيل الصوتي، اكتب طلبك');r.start()}catch(e){console.error(e);note('تعذر التسجيل الصوتي، اكتب طلبك')}};
+// chat pane layout
+const p4=document.getElementById('p4'),c0=p4.querySelector('.card'),dl=document.getElementById('dlist'),st=document.getElementById('dst'),ch=document.getElementById('dchat');
+const det=document.createElement('details');det.className='opts';det.innerHTML='<summary>خيارات الأسلوب واللغة</summary>';det.appendChild(document.getElementById('dstyle'));det.appendChild(document.getElementById('dlang'));
+const nb=document.createElement('button');nb.className='cnew';nb.textContent='محادثة جديدة';nb.onclick=()=>draftClear();
+c0.style.display='none';p4.prepend(st);p4.prepend(ch);p4.prepend(nb);p4.prepend(det);p4.prepend(dl);
+st.style.margin='4px 4px';
+// navigation
+const ot=window.tab;
+window.tab=function(n){ot(n);document.body.classList.add('inp');document.body.classList.toggle('cb',n==4);document.getElementById('ptitle').textContent=names[n];window.scrollTo(0,0)};
+window.goHome=function(){document.querySelectorAll('.pane').forEach(p=>p.hidden=p.id!='home');document.body.classList.remove('inp');document.body.classList.add('cb');drawHome();window.scrollTo(0,0)};
+function drawHome(){const h=document.getElementById('hdocs');try{h.innerHTML=all().map(d=>`<div class="fl" dir="auto">${esc(d.name)}</div>`).join('')||'-'}catch(e){}if(window.uiApply&&window.UILANG=='en')uiApply(home)}
+window.addEventListener('load',()=>{const hh=new URLSearchParams(location.hash.slice(1));if(!hh.get('doc'))goHome();else document.body.classList.add('inp')});
+const wr=window.drawDocs;window.drawDocs=function(){wr();try{drawHome()}catch(e){}};
+// English entries
+if(typeof UID!='undefined'){[['أهلا، إيه اللي تحب نعمله؟','Hi, what would you like to do?'],['جداول الكميات','BOQ sheets'],['العقود','Contracts'],['مقارنة العروض','Compare quotes'],['تلخيص ومخاطر وبنود غائبة','Summaries, risks and missing clauses'],['مراجعة الحسابات والفروق','Check the math and differences'],['أسعار الموردين جنب بعض','Supplier prices side by side'],['نقاط الخطر وإعدادات الذكاء','Risk points and AI settings'],['اسأل BG وكتابة الخطابات','Ask BG and draft letters'],['ابحث وشوف المصدر','Search and see the source'],['آخر المستندات','Recent documents'],['الرئيسية','Home'],['خيارات الأسلوب واللغة','Style and language options'],['محادثة جديدة','New chat'],['أؤكد أنها وهمية','I confirm they are dummy'],['أكد أن المستندات وهمية أولا','Confirm the documents are dummy first'],['اسأل BG أو اكتب طلبك…','Ask BG or type your request…'],['تعذر التسجيل الصوتي، اكتب طلبك','Voice input failed, type your request']].forEach(x=>UID.push(x));UID.sort((a,b)=>b[0].length-a[0].length)}
+})();
 </script></body></html>
