@@ -733,8 +733,8 @@ function sendIt(){const t=document.getElementById('cin').value.trim();if(window.
  const ok=document.getElementById('okdummy');if(ok&&!ok.checked){note('أكد أن المستندات وهمية أولا <button onclick="document.getElementById(\'okdummy\').checked=true;document.getElementById(\'cmsg\').innerHTML=\'\'">أؤكد أنها وهمية</button>');return}
  document.getElementById('dins').value=t;document.getElementById('cin').value='';tab(4);draftSend()}
 document.getElementById('csnd').onclick=sendIt;document.getElementById('cin').addEventListener('keydown',e=>{if(e.key=='Enter')sendIt()});
-const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-if(!SR)document.getElementById('cmic').style.display='none';else document.getElementById('cmic').onclick=()=>{try{const r=new SR();r.lang=window.UILANG=='en'?'en-US':'ar-EG';r.onresult=e=>{document.getElementById('cin').value=e.results[0][0].transcript};r.onerror=()=>note('تعذر التسجيل الصوتي، اكتب طلبك');r.start()}catch(e){console.error(e);note('تعذر التسجيل الصوتي، اكتب طلبك')}};
+// mic is wired in voice.js (MediaRecorder -> Gemini audio)
+
 // chat pane layout
 const p4=document.getElementById('p4'),c0=p4.querySelector('.card'),dl=document.getElementById('dlist'),st=document.getElementById('dst'),ch=document.getElementById('dchat');
 const det=document.createElement('details');det.className='opts';det.innerHTML='<summary>خيارات الأسلوب واللغة</summary>';det.appendChild(document.getElementById('dstyle'));det.appendChild(document.getElementById('dlang'));
@@ -772,6 +772,8 @@ table.cmp th{background:#F1EEE5;font-weight:600;font-size:12px}
 table.cmp tr.diff td{background:#FEF6E7}
 table.cmp tr.diff td:last-child{font-weight:600}
 table.cmp td:last-child{color:#7a3b00}
+table.cmp th small{display:block;font-weight:400;font-size:10px;color:#7a756a;margin-top:2px;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+table.cmp td,table.cmp th{max-width:130px;overflow-wrap:anywhere}
 `;
 document.head.appendChild(st);
 const inp=document.createElement('input');inp.type='file';inp.id='fup';inp.multiple=true;
@@ -791,12 +793,12 @@ inp.onchange=async()=>{
  const fs=[...inp.files];inp.value='';
  for(const f of fs){
   const low=f.name.toLowerCase();
-  if(!/\.(pdf|docx|txt)$/.test(low)){note('الملفات المسموحة: PDF أو DOCX أو TXT');continue}
-  if(f.size>25*1024*1024){note('الملف أكبر من 25 ميجا');continue}
+  if(!/\.(pdf|docx|txt)$/.test(low)){vnote('الملفات المسموحة: PDF أو DOCX أو TXT');continue}
+  if(f.size>25*1024*1024){vnote('الملف أكبر من 25 ميجا');continue}
   const rec={name:f.name,busy:true,text:''};ATT.push(rec);draw();
   try{const r=await readFile(f,p=>{rec.busy=true;draw()});rec.text=(r.pages||[]).join('\n\n');rec.pages=(r.pages||[]).length;rec.busy=false;
-   if(rec.text.replace(/\s/g,'').length<10){note('الملف مفيش فيه نص مقروء — يمكن يكون صورة أو محمي.');ATT.splice(ATT.indexOf(rec),1)}
-  }catch(e){console.warn('file read failed',f.name,e);ATT.splice(ATT.indexOf(rec),1);note('تعذر قراءة الملف. جرب ملف تاني.')}
+   if(rec.text.replace(/\s/g,'').length<10){vnote('الملف مفيش فيه نص مقروء — يمكن يكون صورة أو محمي.');ATT.splice(ATT.indexOf(rec),1)}
+  }catch(e){console.warn('file read failed',f.name,e);ATT.splice(ATT.indexOf(rec),1);vnote('تعذر قراءة الملف. جرب ملف تاني.')}
   draw();
  }
 };
@@ -846,6 +848,100 @@ function cmpTable(raw,files){
   const same=/^متطابق$/.test(diff)||(vals.length>1&&vals.every(v=>v===vals[0]));
   return `<tr class="${same?'':'diff'}"><td>${esc(it['بند']||'')}</td>`+files.map((f,i)=>`<td dir="auto">${vals[i]||'غير مذكور'}</td>`).join('')+`<td dir="auto">${esc(diff||(same?'متطابق':''))}</td></tr>`;
  }).join('');
- return `<div class="cmpwrap"><table class="cmp"><thead><tr><th>البند</th>${files.map(f=>`<th dir="auto">${esc(f.name)}</th>`).join('')}<th>الفرق</th></tr></thead><tbody>${rows}</tbody></table></div>`+(j['خلاصة']?`<p dir="auto" style="margin:10px 0 0"><b>الخلاصة:</b> ${esc(j['خلاصة'])}</p>`:'');
+ return `<div class="cmpwrap"><table class="cmp"><thead><tr><th>البند</th>${files.map((f,i)=>`<th dir="auto" title="${esc(f.name)}">ملف ${i+1}<small>${esc(f.name.replace(/\.[^.]+$/,'').slice(0,14))}</small></th>`).join('')}<th>الفرق</th></tr></thead><tbody>${rows}</tbody></table></div>`+(j['خلاصة']?`<p dir="auto" style="margin:10px 0 0"><b>الخلاصة:</b> ${esc(j['خلاصة'])}</p>`:'');
 }
+function vnote(h){var m=document.getElementById('cmsg');if(!m)return;m.innerHTML=h?'<span>'+h+'</span>':'';if(h)setTimeout(function(){m.innerHTML=''},7000)}
+// ---- voice input: record with MediaRecorder, transcribe with Gemini audio (free key)
+(function(){
+let rec=null,chunks=[],stream=null,timer=null,stopTimer=null;
+const mic=()=>document.getElementById('cmic');
+function setRec(on){
+ const b=mic();if(!b)return;
+ b.style.background=on?'#EC0B0F':'';
+ b.setAttribute('aria-label',on?'ايقاف التسجيل':'تسجيل صوتي');
+}
+function mimePick(){
+ const cands=['audio/webm;codecs=opus','audio/webm','audio/mp4','audio/ogg;codecs=opus'];
+ for(const m of cands){try{if(window.MediaRecorder&&MediaRecorder.isTypeSupported(m))return m}catch(e){}}
+ return '';
+}
+async function getStream(){
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error('nogum');
+ return await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,channelCount:1}});
+}
+function wavFrom(buf){
+ return new Promise(async(res,rej)=>{
+  try{
+   const ac=new (window.AudioContext||window.webkitAudioContext)();
+   const ab=await ac.decodeAudioData(buf);
+   const ch=ab.getChannelData(0),sr=ab.sampleRate,n=ch.length;
+   const out=new DataView(new ArrayBuffer(44+n*2));
+   const ws=(o,s)=>{for(let i=0;i<s.length;i++)out.setUint8(o+i,s.charCodeAt(i))};
+   ws(0,'RIFF');out.setUint32(4,36+n*2,true);ws(8,'WAVEfmt ');out.setUint32(16,16,true);out.setUint16(20,1,true);out.setUint16(22,1,true);
+   out.setUint32(24,sr,true);out.setUint32(28,sr*2,true);out.setUint16(32,2,true);out.setUint16(34,16,true);ws(36,'data');out.setUint32(40,n*2,true);
+   for(let i=0;i<n;i++){const s=Math.max(-1,Math.min(1,ch[i]));out.setInt16(44+i*2,s<0?s*0x8000:s*0x7fff,true)}
+   try{ac.close()}catch(e){}
+   res(new Blob([out.buffer],{type:'audio/wav'}));
+  }catch(e){rej(e)}
+ });
+}
+function b64(blob){return new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(String(fr.result).split(',')[1]||'');fr.onerror=rej;fr.readAsDataURL(blob)})}
+async function transcribe(blob){
+ const data=await b64(blob);
+ const k=(typeof aiKey=='function'?aiKey():'')||localStorage.getItem('bg_key')||'';
+ if(!k)throw new Error('nokey');
+ const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+(typeof AIM!=='undefined'?AIM:'gemini-3.5-flash-lite')+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':k},body:JSON.stringify({contents:[{parts:[{text:'فرّغ هذا التسجيل الصوتي إلى نص عربي فقط، بدون أي تعليق أو ترقيم أو شرح. اكتب ما قاله المتحدث حرفيًا. لو مفيش كلام واضح اكتب: (صوت غير واضح).'},{inlineData:{mimeType:'audio/wav',data}}]}],generationConfig:{temperature:0}})});
+ const j=await r.json();
+ if(!r.ok){console.warn('voice api error',r.status,JSON.stringify(j).slice(0,300));throw new Error('api:'+r.status)}
+ const t=(((j.candidates||[])[0]||{}).content||{}).parts||[];
+ const txt=t.map(p=>p.text||'').join('').trim();
+ if(!txt)throw new Error('empty');
+ return txt;
+}
+async function startRec(){
+ const st=document.getElementById('cmsg');
+ try{stream=await getStream()}
+ catch(e){
+  console.warn('mic denied',e&&e.name,e&&e.message);
+  const n=(e&&(e.name||''))||'';
+  if(/NotAllowed|Permission/i.test(n))vnote('المتصفح مش مسموح له بالمايك. افتح إعدادات الموقع في كروم وفعّل المايك (Microphone)، ثم جرب تاني. أو اكتب طلبك.');
+  else if(/NotFound|Devices/i.test(n))vnote('مفيش مايك متاح على الجهاز. اكتب طلبك.');
+  else vnote('تعذر فتح المايك. اكتب طلبك.');
+  return;
+ }
+ try{
+  const m=mimePick();
+  rec=new MediaRecorder(stream,m?{mimeType:m}:undefined);
+  chunks=[];
+  rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+  rec.onstop=async()=>{
+   clearTimeout(stopTimer);clearInterval(timer);
+   try{stream.getTracks().forEach(t=>t.stop())}catch(e){}
+   setRec(false);
+   const type=(rec&&rec.mimeType)||'audio/webm';
+   let blob=new Blob(chunks,{type});
+   if(!blob.size){vnote('التسجيل فاضي. جرب تاني.');return}
+   vnote('BG بيسمع التسجيل…');
+   try{
+    let wav;try{wav=await wavFrom(await blob.arrayBuffer())}catch(e){console.warn('wav convert failed',e);wav=blob}
+    const txt=await transcribe(wav);
+    const cin=document.getElementById('cin');
+    cin.value=txt.replace(/^["'«»]+|["'«»]+$/g,'').trim();
+    vnote('');
+    if(document.getElementById('cmsg'))document.getElementById('cmsg').innerHTML='';
+   }catch(e){
+    console.warn('voice transcribe failed',e);
+    vnote(e.message=='nokey'?'ضع مفتاح Gemini في الإعدادات الأول عشان الصوت يشتغل. أو اكتب طلبك.':'تعذر تفريغ الصوت. جرب تاني أو اكتب طلبك.');
+   }
+  };
+  rec.start();
+  setRec(true);
+  let sec=0;timer=setInterval(()=>{sec++;if(sec>=60)stopRec()},1000);
+  stopTimer=setTimeout(()=>{if(rec&&rec.state=='recording')stopRec()},60000);
+  vnote('جاري التسجيل… اضغط المايك تاني لما تخلص.');
+ }catch(e){console.warn('recorder failed',e);try{stream.getTracks().forEach(t=>t.stop())}catch(x){}vnote('التسجيل الصوتي مش متاح على المتصفح ده. اكتب طلبك.')}
+}
+function stopRec(){try{if(rec&&rec.state!='inactive'){rec.stop();return}}catch(e){console.warn(e)}setRec(false)}
+mic().onclick=()=>{if(rec&&rec.state=='recording')stopRec();else startRec()};
+})();
 </script></body></html>
