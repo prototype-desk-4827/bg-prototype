@@ -729,8 +729,23 @@ body{background:#F1EEE5}
 .warn{background:#FBF6E3}
 table{background:var(--card)}
 #home{padding-top:12px}
-/* red brand header, a deeper maroon than the vivid red of the logo */
-header{background:linear-gradient(135deg,#6B1A1A,#8E2B22)!important}
+/* company banner as header, cream background kept, logo and language toggle stay usable */
+header{background:#2a1512!important;background-image:linear-gradient(135deg,#3b1512,#7A2320)!important;padding:0!important;display:block!important;position:relative;overflow:hidden;min-height:0}
+header .hd{display:none}
+.warn{display:none!important}
+#hban{display:block;width:100%;height:auto}
+header .logo{position:absolute;inset-block-start:8px;inset-inline-start:8px;width:44px;height:44px;margin:0;z-index:3}
+header .lg{position:absolute;inset-block-start:8px;inset-inline-end:8px;margin:0;z-index:3;background:#000000a6}
+header .lg button{color:#fff}
+header .lg button.on{background:#fff;color:#7A2320}
+@media(min-width:760px){
+header{padding:10px 12px!important;display:flex!important;align-items:center;justify-content:space-between}
+#hban{width:auto;max-width:560px;max-height:170px;border-radius:10px}
+header .logo{position:relative;width:52px;height:52px;margin:0}
+header .lg{position:static;margin:0}
+header .logo{order:1}#hban{order:2}header .lg{order:3}
+#hban{max-height:190px;max-width:620px}
+}}
 #backbar button{background:#7A2320}
 #backbar span{color:#7A2320}
 h3{color:#7A2320}
@@ -741,6 +756,7 @@ h3{color:#7A2320}
 @media print{body{background:#fff}}`;
 document.head.appendChild(Object.assign(document.createElement('style'),{textContent:cream}));
 
+const hdr=document.querySelector('header');if(hdr&&!document.getElementById('hban')){const ban=document.createElement('img');ban.id='hban';ban.src='./1-bgc-banner.jpg';ban.alt='BGC';hdr.insertBefore(ban,hdr.firstChild)}
 const up=document.querySelector('input[type=file]');up.closest('.card').classList.add('oldup');document.querySelector('.tb').classList.add('oldtb');
 // home
 const cards=[[0,'doc','العقود','تلخيص ومخاطر وبنود غائبة'],[1,'boq','جداول الكميات','مراجعة الحسابات والفروق'],[5,'cmp','مقارنة العروض','أسعار الموردين جنب بعض'],[3,'sh','الحالة والحماية','نقاط الخطر وإعدادات الذكاء'],[4,'wr','صياغة وفهم','اسأل BG وكتابة الخطابات'],[2,'se','بحث بمصادر','ابحث وشوف المصدر']];
