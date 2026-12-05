@@ -1216,8 +1216,18 @@ mic().onclick=()=>{if(rec&&rec.state=='recording')stopRec();else startRec()};
    if(d&&d.replies&&d.replies.length){d.replies.forEach(function(x){note(x.body);if(x.id>last)last=x.id})}
    if(d&&d.issue&&d.issue.state==='closed'&&timer){clearInterval(timer);timer=null}}).catch(function(){})}
  var ticks=0;function watch(){if(!timer){timer=setInterval(function(){ticks++;if(ticks>120){clearInterval(timer);timer=null;return}poll()},15000);setTimeout(poll,3000)}}
+ function docCtx(){try{
+   var list=(typeof all==='function')?all():[];
+   if(!list||!list.length)return null;
+   var sel=document.getElementById('docsel'),id=sel&&sel.value,d=null;
+   if(id){for(var i=0;i<list.length;i++){if(list[i].id===id){d=list[i];break}}}
+   if(!d)d=list[list.length-1];
+   var txt=String((d.pages||[]).join('\n\n')).replace(/\s+/g,' ').trim().slice(0,2000);
+   if(!txt)return null;
+   return {name:String(d.name||'').slice(0,200),page:1,text:txt};
+  }catch(e){return null}}
  window.bgEscalate=function(t){t=String(t||'').trim();if(t.length<2)return;
-  fetch(W+'/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({app:'doc',session:S,message:t})})
+  fetch(W+'/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({app:'doc',session:S,message:t,doc:docCtx()})})
    .then(function(r){return r.json()}).then(function(d){
      if(d&&d.escalated){note('اتسجل طلب رقم #'+((d.issue||{}).number||'')+' عند فريق التطبيق. الرد هيوصلك هنا أول ما يجهز.');watch()}
    }).catch(function(){})};
