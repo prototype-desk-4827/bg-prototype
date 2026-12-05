@@ -739,7 +739,7 @@ const bb=document.createElement('div');bb.id='backbar';bb.innerHTML=`<button onc
 const names={0:'العقود',1:'جداول الكميات',2:'بحث بمصادر',3:'الحالة والحماية',4:'المحادثات',5:'مقارنة العروض'};
 // bottom bar
 const cb=document.createElement('div');cb.id='cbar';cb.innerHTML=`<button id="cclip" aria-label="attach">${ic.plus}</button><input id="cin" type="text" dir="auto" placeholder="اكتب لـ عين"><button id="cmic" aria-label="mic">${ic.mic}</button><button id="csnd" aria-label="send">${ic.send}</button>`;home.appendChild(cb);const chipEl=document.createElement('button');chipEl.id='cchip';chipEl.type='button';chipEl.innerHTML='عين<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#6b665c" stroke-width="2.5" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>';cb.insertBefore(chipEl,document.getElementById('cmic'));
-const htop=document.createElement('div');htop.id='htop';htop.innerHTML='<button id="hmenu" aria-label="menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1c1917" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><button id="hcirc" aria-label=""></button>';document.body.appendChild(htop);const sheet=document.createElement('div');sheet.id='hsheet';sheet.innerHTML='<div class="shb"></div><div class="shc">'+cards.map(c=>`<button class="shr" onclick="tab(${c[0]})"><span class="i" style="background:#EDE8DA">${ic[c[1]]}</span><b>${c[2]}</b></button>`).join('')+'</div>';document.body.appendChild(sheet);function sheetClose(){sheet.classList.remove('on')}chipEl.onclick=()=>sheet.classList.toggle('on');document.getElementById('hmenu').onclick=()=>sheet.classList.toggle('on');chipEl.style.display='';sheet.querySelector('.shb').onclick=sheetClose;
+const htop=document.createElement('div');htop.id='htop';htop.innerHTML='<button id="hmenu" aria-label="menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1c1917" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><button id="hcirc" aria-label=""></button>';document.body.appendChild(htop);const sheet=document.createElement('div');sheet.id='hsheet';sheet.innerHTML='<div class="shb"></div><div class="shc">'+cards.map(c=>`<button class="shr" onclick="tab(${c[0]})"><span class="i" style="background:#EDE8DA">${ic[c[1]]}</span><b>${c[2]}</b></button>`).join('')+'</div>';document.body.appendChild(sheet);function sheetClose(){sheet.classList.remove('on')}chipEl.onclick=()=>sheet.classList.toggle('on');document.getElementById('hmenu').onclick=()=>sheet.classList.toggle('on');chipEl.style.display='none';sheet.querySelector('.shb').onclick=sheetClose;
 const msg=document.createElement('div');msg.id='cmsg';document.body.appendChild(msg);
 // empty workspace: friendly note on screens that need documents
 const EMPTYC='<b>لسه مفيش مستندات</b><div class="src">اضغط + في كارت الكتابة وارفع ملف (PDF أو Word أو Excel أو صورة)، وبعد كده هتلاقيه هنا.</div>';
@@ -798,7 +798,7 @@ const drawer=document.createElement('div');drawer.id='drawer';
 const chatIcon='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 21l1.9-5.4A8 8 0 1 1 21 12z"/></svg>';
 drawer.innerHTML='<div class="drb"></div><div class="drp">'+
  '<div class="drhead"><span class="drtitle">عين</span><button class="drx" id="drx" aria-label="إغلاق">✕</button></div>'+
- '<div class="drsec">الأخيرة</div><div id="drlist"></div>'+
+ '<div class="drsec">الأخيرة</div><div id="drlist"></div><div class="drsec" style="margin-top:14px">اختصارات</div><div id="drquick"></div>'+
  '<button class="drrow" id="drall"><span class="di">'+chatIcon+'</span><span class="t">كل المحادثات</span></button>'+
  '<button class="drrow" id="drmore"><span class="di"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></span><span class="t">المزيد</span></button>'+
  '<div class="drfoot"><button id="drnew">محادثة جديدة +</button><button class="drav" aria-label="حساب">ع</button></div>'+
@@ -825,6 +825,18 @@ drawer.querySelector('.drb').onclick=aynClose;
 document.getElementById('drall').onclick=function(){aynRender()};
 document.getElementById('drmore').onclick=function(){};
 document.getElementById('drnew').onclick=function(){CHAT=[];AYN_CUR=null;drawChat();aynClose();try{draftClear()}catch(e){}try{goHome()}catch(e){}};
+(function(){
+  try{
+    var q=document.getElementById('drquick');
+    var src=Array.prototype.slice.call(document.querySelectorAll('#hsheet .shr'));
+    src.forEach(function(r){
+      var b=document.createElement('button');b.className='drrow';b.innerHTML=r.innerHTML;
+      var m=(r.getAttribute('onclick')||'').match(/tab\((\d+)\)/);
+      b.onclick=function(){aynClose();if(m){try{window.tab(+m[1])}catch(e){}}};
+      q.appendChild(b);
+    });
+  }catch(e){console.warn('quick fill',e)}
+})();
 window.aynOpenDrawer=aynOpenDrawer;
 try{document.getElementById('hmenu').onclick=aynOpenDrawer}catch(e){}
 
