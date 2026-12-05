@@ -700,7 +700,7 @@ body.home #htop{display:flex}
 #drlist{flex:1;overflow:auto;min-height:40px}
 .drfoot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px}
 #drnew{background:#1c1917;color:#fff;border:0;border-radius:24px;padding:12px 18px;font:inherit;font-weight:600;cursor:pointer}
-.drav{width:36px;height:36px;border-radius:50%;background:#D97757;color:#fff;border:0;font:inherit;font-weight:700;flex:none}
+.drav{width:36px;height:36px;border-radius:50%;background:#2E6B4F;color:#fff;border:0;font:inherit;font-weight:700;flex:none}
 body.home #home{min-height:100svh;justify-content:center;padding-bottom:34px}
 body.home #cmsg{bottom:14px}
 #home .hg{grid-template-columns:1fr 1fr;gap:9px;width:100%;max-width:520px;margin:0 0 14px}
@@ -718,7 +718,7 @@ const up=document.querySelector('input[type=file]');up.closest('.card').classLis
 const cards=[[0,'doc','العقود','تلخيص ومخاطر وبنود غائبة'],[1,'boq','جداول الكميات','مراجعة الحسابات والفروق'],[5,'cmp','مقارنة العروض','أسعار الموردين جنب بعض'],[3,'sh','الحالة والحماية','نقاط الخطر وإعدادات الذكاء'],[4,'wr','صياغة وفهم','اسأل عين وكتابة الخطابات'],[2,'se','بحث بمصادر','ابحث وشوف المصدر']];
 const home=document.createElement('div');home.id='home';home.className='pane';
 var EYEMARK='<svg class="mark" viewBox="0 0 200 130" role="img" aria-label="عين حورس"><defs><filter id="mkout" x="-15%" y="-15%" width="130%" height="130%"><feMorphology in="SourceAlpha" operator="dilate" radius="1.4" result="d"/><feFlood flood-color="#111"/><feComposite in2="d" operator="in" result="o"/><feMerge><feMergeNode in="o"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><g filter="url(#mkout)" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"><path d="M30 46c25-20 85-24 130-8"/><path d="M34 76c28-24 84-26 122-10"/><path d="M34 76c28 16 86 16 122-10"/><path d="M84 90l-4 27"/><path d="M80 117c16 8 34 0 38-14 3-11-8-16-14-8"/></g><circle cx="92" cy="71" r="12" fill="currentColor"/></svg>';
-home.innerHTML='<div id="hbrand"><svg id="hstar" viewBox="0 0 80 80" width="86" height="86" aria-hidden="true"><path d="M47.50 41.50L74.00 40.00L47.50 38.50ZM45.75 45.05L69.44 57.00L47.25 42.45ZM42.45 47.25L57.00 69.44L45.05 45.75ZM38.50 47.50L40.00 74.00L41.50 47.50ZM34.95 45.75L23.00 69.44L37.55 47.25ZM32.75 42.45L10.56 57.00L34.25 45.05ZM32.50 38.50L6.00 40.00L32.50 41.50ZM34.25 34.95L10.56 23.00L32.75 37.55ZM37.55 32.75L23.00 10.56L34.95 34.25ZM41.50 32.50L40.00 6.00L38.50 32.50ZM45.05 34.25L57.00 10.56L42.45 32.75ZM47.25 37.55L69.44 23.00L45.75 34.95Z" fill="#D97757"/></svg><div id="hword">عين</div></div><h1 id="hgreet">هتعمل إيه النهاردة؟</h1>';
+home.innerHTML='<div id="hbrand"><svg id="hstar" viewBox="0 0 80 80" width="86" height="86" aria-hidden="true"><path d="M47.50 41.50L74.00 40.00L47.50 38.50ZM45.75 45.05L69.44 57.00L47.25 42.45ZM42.45 47.25L57.00 69.44L45.05 45.75ZM38.50 47.50L40.00 74.00L41.50 47.50ZM34.95 45.75L23.00 69.44L37.55 47.25ZM32.75 42.45L10.56 57.00L34.25 45.05ZM32.50 38.50L6.00 40.00L32.50 41.50ZM34.25 34.95L10.56 23.00L32.75 37.55ZM37.55 32.75L23.00 10.56L34.95 34.25ZM41.50 32.50L40.00 6.00L38.50 32.50ZM45.05 34.25L57.00 10.56L42.45 32.75ZM47.25 37.55L69.44 23.00L45.75 34.95Z" fill="#2E6B4F"/></svg><div id="hword">عين</div></div><h1 id="hgreet">هتعمل إيه النهاردة؟</h1>';
 const _hlimg=document.querySelector('header .logo img');if(_hlimg){const _hl=home.querySelector('#hlogo');if(_hl)_hl.src=_hlimg.src}
 document.querySelector('.tb').after(home);
 const bb=document.createElement('div');bb.id='backbar';bb.innerHTML=`<button onclick="goHome()">${ic.home}<span style="color:#fff;font-weight:600;font-size:13px">الرئيسية</span></button><span id="ptitle"></span>`;document.querySelector('.tb').after(bb);
@@ -1046,10 +1046,10 @@ mic().onclick=()=>{if(rec&&rec.state=='recording')stopRec();else startRec()};
 #hbrand{display:flex;flex-direction:column;align-items:center;gap:0;margin:0 0 14px}
 #hbrand svg.mark{display:none}
 #hbrand svg g{stroke-width:7}
-#hword{font-family:'Reem Kufi',sans-serif;font-weight:600;font-size:38px;line-height:1.2;color:#D97757;letter-spacing:1px;margin:0 0 10px;letter-spacing:0;margin-top:2px}
+#hword{font-family:'Reem Kufi',sans-serif;font-weight:600;font-size:38px;line-height:1.2;color:#2E6B4F;letter-spacing:1px;margin:0 0 10px;letter-spacing:0;margin-top:2px}
 header .logo{display:none}
-html.mark-2 #hword{font-family:'Aref Ruqaa',serif;font-weight:700;font-size:48px;color:#D97757;margin-top:2px}
-html.mark-3 #hword{font-family:'Amiri',serif;font-weight:700;font-size:52px;color:#D97757;background:none;border:0;border-radius:0;padding:0;margin-top:0}
+html.mark-2 #hword{font-family:'Aref Ruqaa',serif;font-weight:700;font-size:48px;color:#2E6B4F;margin-top:2px}
+html.mark-3 #hword{font-family:'Amiri',serif;font-weight:700;font-size:52px;color:#2E6B4F;background:none;border:0;border-radius:0;padding:0;margin-top:0}
 </style>
 <script>try{var _m=new URLSearchParams(location.search).get('mark');if(_m&&/^[1-3]$/.test(_m))document.documentElement.classList.add('mark-'+_m)}catch(e){}try{if(document.fonts){['600 38px "Reem Kufi"','700 41px Amiri','700 48px "Aref Ruqaa"','700 52px Amiri','400 16px "Noto Kufi Arabic"','600 16px "Noto Kufi Arabic"'].forEach(function(f){document.fonts.load(f)})}}catch(e){}</script>
 </body></html>
