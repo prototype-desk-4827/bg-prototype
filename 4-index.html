@@ -703,18 +703,20 @@ body.home #htop{display:flex}
 #drawer.on{display:block}
 #drawer .drb{position:absolute;inset:0;background:#2b231733}
 #drawer .drp{position:absolute;inset-block:0;inset-inline-start:0;width:86%;max-width:340px;background:#FAF9F5;box-shadow:0 0 40px #0000001f;display:flex;flex-direction:column;padding:18px 16px calc(16px + env(safe-area-inset-bottom,0px));box-sizing:border-box}
-.drhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
-.drtitle{font-family:'Reem Kufi',sans-serif;font-size:30px;font-weight:600;color:#1c1917;line-height:1}
+.drhead{display:flex;justify-content:space-between;align-items:center;margin:14px 0 18px}
+.drtitle{font-family:'Reem Kufi',sans-serif;font-size:34px;font-weight:700;color:#2E6B4F;line-height:1;text-align:right}
 .drx{border:0;background:transparent;font-size:17px;color:#8c8880;padding:6px;cursor:pointer}
-.drsec{font-size:12px;color:#8c8880;margin:4px 0 6px}
-.drrow{display:flex;align-items:center;gap:10px;width:100%;border:0;background:transparent;padding:11px 8px;border-radius:12px;font:inherit;color:#1c1917;text-align:start;cursor:pointer}
+.drsec{font-size:14px;color:#8A8A85;font-weight:400;margin:10px 0 4px}
+.drrow{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;border:0;background:transparent;padding:0 6px;border-radius:12px;font:inherit;color:#1c1917;text-align:start;cursor:pointer}
 .drrow:active{background:#EDE8DA}
-.drrow .di{width:24px;height:24px;display:grid;place-items:center;color:#8c8880;flex:none}
+.drrow .di{width:22px;height:22px;display:grid;place-items:center;color:#8A8A85;flex:none}
+.drrow .di svg{width:18px;height:18px}
+.drdiv{height:1px;background:#EAE6DC;margin:10px 0}
 .drrow span.t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}
 #drlist{flex:1;overflow:auto;min-height:40px}
 .drfoot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px}
 #drnew{background:#1c1917;color:#fff;border:0;border-radius:24px;padding:12px 18px;font:inherit;font-weight:600;cursor:pointer}
-.drav{width:36px;height:36px;border-radius:50%;background:#2E6B4F;color:#fff;border:0;font:inherit;font-weight:700;flex:none}
+.drav{width:38px;height:38px;border-radius:50%;background:#2E6B4F;color:#fff;border:0;font:inherit;font-weight:700;flex:none}
 body.home #home{min-height:100svh;justify-content:center;padding-bottom:34px}
 body.home #cmsg{bottom:14px}
 #home .hg{grid-template-columns:1fr 1fr;gap:9px;width:100%;max-width:520px;margin:0 0 14px}
@@ -798,10 +800,12 @@ const drawer=document.createElement('div');drawer.id='drawer';
 const chatIcon='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 21l1.9-5.4A8 8 0 1 1 21 12z"/></svg>';
 drawer.innerHTML='<div class="drb"></div><div class="drp">'+
  '<div class="drhead"><span class="drtitle">عين</span><button class="drx" id="drx" aria-label="إغلاق">✕</button></div>'+
- '<div class="drsec">الأخيرة</div><div id="drlist"></div><div class="drsec" style="margin-top:14px">اختصارات</div><div id="drquick"></div>'+
- '<button class="drrow" id="drall"><span class="di">'+chatIcon+'</span><span class="t">كل المحادثات</span></button>'+
+ '<div id="drquick"></div>'+
+ '<div id="drlist" style="display:none"></div>'+
+ '<button class="drrow" id="drall"><span class="di">'+chatIcon+'</span><span class="t">كل المحادثات ‹</span></button>'+
+ '<div class="drdiv"></div>'+
  '<button class="drrow" id="drmore"><span class="di"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></span><span class="t">المزيد</span></button>'+
- '<div class="drfoot"><button id="drnew">محادثة جديدة +</button><button class="drav" aria-label="حساب">ع</button></div>'+
+ '<div class="drfoot"><button class="drav" aria-label="حساب">ع</button><button id="drnew">محادثة جديدة +</button></div>'+
  '</div>';
 document.body.appendChild(drawer);
 function aynRender(){
@@ -822,7 +826,7 @@ function aynOpenDrawer(){aynRender();drawer.classList.add('on')}
 function aynClose(){drawer.classList.remove('on')}
 document.getElementById('drx').onclick=aynClose;
 drawer.querySelector('.drb').onclick=aynClose;
-document.getElementById('drall').onclick=function(){aynRender()};
+document.getElementById('drall').onclick=function(){var l=document.getElementById('drlist');var q=document.getElementById('drquick');var show=l.style.display=='none';l.style.display=show?'block':'none';if(q)q.style.display=show?'none':'block';aynRender()};
 document.getElementById('drmore').onclick=function(){};
 document.getElementById('drnew').onclick=function(){CHAT=[];AYN_CUR=null;drawChat();aynClose();try{draftClear()}catch(e){}try{goHome()}catch(e){}};
 (function(){
@@ -830,7 +834,9 @@ document.getElementById('drnew').onclick=function(){CHAT=[];AYN_CUR=null;drawCha
     var q=document.getElementById('drquick');
     var src=Array.prototype.slice.call(document.querySelectorAll('#hsheet .shr'));
     src.forEach(function(r){
-      var b=document.createElement('button');b.className='drrow';b.innerHTML=r.innerHTML;
+      var b=document.createElement('button');b.className='drrow';
+      var sv=r.querySelector('svg');var lb=r.querySelector('b');
+      b.innerHTML='<span class="di">'+(sv?sv.outerHTML:'')+'</span><span class="t">'+(lb?lb.textContent:'')+'</span>';
       var m=(r.getAttribute('onclick')||'').match(/tab\((\d+)\)/);
       b.onclick=function(){aynClose();if(m){try{window.tab(+m[1])}catch(e){}}};
       q.appendChild(b);
