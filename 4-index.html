@@ -1280,7 +1280,7 @@ function aynChip(){
     '<span class="tag clr'+(u.clearance>=4?' clr4':'')+'">'+CLR_T[u.clearance]+' ('+u.clearance+')</span>'+
     (u.clearance>=4?'<button type="button" id="aynAuditBtn" aria-label="سجل التدقيق"><span class="lbl">سجل التدقيق</span><span class="lbl-s">السجل</span></button>':'')+
     '<button type="button" id="aynOut" aria-label="خروج"><span class="lbl">خروج</span><span class="ic">✕</span></button>';
-  const ob=document.getElementById('aynOut'); if(ob) ob.onclick=async()=>{try{await window.AYN_SB.auth.signOut()}catch(e){};window.AYN_USER=null;aynChip();document.getElementById('aynGate').hidden=false;document.documentElement.classList.add('ayn-lock')};
+  const ob=document.getElementById('aynOut'); if(ob) ob.onclick=async()=>{try{await window.AYN_SB.auth.signOut()}catch(e){};window.AYN_USER=null;aynChip();document.getElementById('aynGate').hidden=false;document.documentElement.classList.add('ayn-lock');try{if(location.pathname.indexOf('/ayn')===0){location.replace('/ayn/logout');return}}catch(e){};};
   const ab=document.getElementById('aynAuditBtn'); if(ab) ab.onclick=aynShowAudit;
 }
 function aynClrUI(){
