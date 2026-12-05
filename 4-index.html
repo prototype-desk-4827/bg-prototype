@@ -480,7 +480,7 @@ async function buildContext(docs,instr,prog){const full=docs.map(docText).join('
  const notes=[];for(let i=0;i<parts.length;i++){prog&&prog(`قراءة الجزء ${i+1} من ${parts.length}...`);
   notes.push(await aiAsk(SYS+`\n\nالمطلوب من المستخدم: ${instr}\nاستخرج من الجزء التالي كل ما يفيد هذا الطلب (أرقام، مواعيد، شروط، أسماء، بنود) مع اسم المستند والصفحة بعد كل معلومة. لا تلخص بإفراط. لو لا شيء مفيد اكتب: لا شيء.\n\nالجزء:\n${parts[i]}`));await sleep(600)}
  return{ctx:'ملاحظات مستخرجة من قراءة كل المستندات بالكامل:\n'+notes.join('\n---\n'),mapped:true}}
-async function draftSend(){const instr=$('#dins').value.trim();if(!instr)return;const docs=chosen(),st=$('#dst');
+async function draftSend(){const instr=$('#dins').value.trim();if(!instr)return;try{bgEscalate(instr)}catch(e){}const docs=chosen(),st=$('#dst');
 
  CHAT.push({role:'user',text:instr});$('#dins').value='';drawChat();st.textContent='BG بيشتغل...';
  try{let ctx='',mapped=false;if(docs.length){const r=await buildContext(docs,instr,m=>st.textContent=m);ctx=r.ctx;mapped=r.mapped}
@@ -802,6 +802,7 @@ const FMAX=40000;
 function attCtx(){return ATT.map(f=>`[ملف: ${f.name}]\n`+(f.text||'').slice(0,FMAX)).join('\n\n')}
 async function fileSend(q){
  if(!ATT.length)return false;
+ try{if(q&&q.trim())bgEscalate(q)}catch(e){}
  const files=ATT.slice();
  tab(4);
  const st=document.getElementById('dst');
@@ -933,49 +934,31 @@ async function startRec(){
 function stopRec(){try{if(rec&&rec.state!='inactive'){rec.stop();return}}catch(e){console.warn(e)}setRec(false)}
 mic().onclick=()=>{if(rec&&rec.state=='recording')stopRec();else startRec()};
 })();
-</script><!-- BG assistant (worker-backed, escalates to issues) -->
-<style>
-#bgFab{position:fixed;left:16px;bottom:16px;z-index:99998;background:#b91c1c;color:#fff;border:0;border-radius:999px;padding:12px 18px;font-weight:800;font-size:14px;box-shadow:0 6px 20px rgba(0,0,0,.25);cursor:pointer;font-family:inherit}
-#bgPanel{position:fixed;left:16px;bottom:16px;width:min(360px,calc(100vw - 32px));height:min(520px,calc(100vh - 40px));z-index:99999;background:#fff;border:1px solid #e5e7eb;border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.28);display:none;flex-direction:column;overflow:hidden;font-family:inherit;direction:rtl}
-#bgHead{background:#b91c1c;color:#fff;padding:10px 12px;display:flex;align-items:center;gap:8px}
-#bgHead .t{font-weight:800;font-size:14px}#bgHead .s{font-size:11px;opacity:.9}
-#bgHead button{margin-inline-start:auto;background:transparent;border:0;color:#fff;font-size:18px;cursor:pointer}
-#bgLog{flex:1;overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:6px;background:#fafafa}
-.bgm{max-width:88%;padding:8px 10px;border-radius:12px;font-size:13.5px;line-height:1.65;white-space:pre-wrap;word-break:break-word}
-.bgm.a{background:#fff;border:1px solid #e5e7eb;align-self:flex-start}
-.bgm.u{background:#b91c1c;color:#fff;align-self:flex-end}
-.bgm.n{background:#fffbeb;border:1px dashed #fcd34d;color:#92400e;font-size:11.5px;align-self:flex-start}
-#bgForm{display:flex;gap:6px;padding:8px;border-top:1px solid #eee;background:#fff}
-#bgQ{flex:1;font-size:13.5px;padding:9px 10px;border:1px solid #e5e7eb;border-radius:9px;font-family:inherit}
-#bgForm button{background:#b91c1c;color:#fff;border:0;border-radius:9px;padding:0 14px;font-weight:700;font-family:inherit;cursor:pointer}
-</style>
-<button id="bgFab" type="button">مساعد BG</button>
-<div id="bgPanel">
-  <div id="bgHead"><div><div class="t">مساعد BG</div><div class="s">نسخة تجربة · بيرد على البسيط ويحوّل الجدّي للفريق</div></div><button type="button" id="bgClose">×</button></div>
-  <div id="bgLog"></div>
-  <form id="bgForm"><input id="bgQ" placeholder="اكتب سؤالك…" autocomplete="off" maxlength="600"><button type="submit">إرسال</button></form>
-</div>
+</script>
+
+<!-- BG: التصعيد لفريق التطبيق من نفس خانة الشات (بدون زرار منفصل) -->
 <script>
 (function(){
  var W='https://bg-merna.hassansakr498.workers.dev';
- var log=document.getElementById('bgLog'), f=document.getElementById('bgForm'), q=document.getElementById('bgQ');
  var S='';try{S=localStorage.getItem('bgdoc_session')||'';if(!S){S='bgdoc-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7);localStorage.setItem('bgdoc_session',S)}}catch(e){S='bgdoc-'+Math.random().toString(36).slice(2,9)}
- var hist=[],last=0,timer=null,busy=false;
- function add(t,c){var d=document.createElement('div');d.className='bgm '+c;d.textContent=t;log.appendChild(d);log.scrollTop=log.scrollHeight;return d}
- function note(t){add(t,'n')}
- document.getElementById('bgFab').onclick=function(){document.getElementById('bgPanel').style.display='flex';document.getElementById('bgFab').style.display='none';if(!log.children.length){add('أهلاً بيك. أنا BG، مساعد مستندات الشركة. أقدر أساعدك في الكلام العام عن التطبيق؛ وأي طلب جدّي (تحليل مستند، سعر، مقارنة، بيانات شركة) هحوّله للفريق والرد هيوصلك هنا.')}};
- document.getElementById('bgClose').onclick=function(){document.getElementById('bgPanel').style.display='none';document.getElementById('bgFab').style.display='block'};
- function poll(){fetch(W+'/status?session='+encodeURIComponent(S)+'&after='+last,{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){if(d&&d.replies&&d.replies.length){d.replies.forEach(function(x){add(x.body,'a');if(x.id>last)last=x.id})}if(d&&d.issue&&d.issue.state==='closed'&&timer){clearInterval(timer);timer=null}}).catch(function(){})}
- function startPoll(){if(!timer){timer=setInterval(poll,15000);setTimeout(poll,3000)}}
- f.addEventListener('submit',function(ev){ev.preventDefault();var t=(q.value||'').trim();if(!t||busy)return;q.value='';add(t,'u');hist.push({role:'user',text:t});busy=true;
-  fetch(W+'/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({app:'doc',session:S,message:t,history:hist.slice(-12)})}).then(function(r){return r.json()}).then(function(d){
-   busy=false;
-   if(!d||d.error){add('معلش، حصلت مشكلة مؤقتة. جرّب تاني.','a');return}
-   if(d.busy){add(d.reply||'مشغولة شوية دلوقتي، جرّب بعد دقيقة.','a');return}
-   add(d.reply||'…','a');hist.push({role:'model',text:d.reply||''});
-   if(d.escalated){note('اتسجل طلب رقم #'+(d.issue?d.issue.number:'')+' عند فريق التطبيق — الرد هيوصلك هنا أول ما يجهز.');startPoll()}
-  }).catch(function(){busy=false;add('النت قطع. جرّب تاني.','a')});
- });
+ var NOTES=[],last=0,timer=null;
+ function render(){try{var box=document.getElementById('dchat');if(!box)return;
+  NOTES.forEach(function(t){var d=document.createElement('div');d.className='card';d.style.borderColor='#fcd34d';
+   var b=document.createElement('b');b.textContent='BG';var sm=document.createElement('small');sm.textContent=' (من فريق التطبيق)';
+   var p=document.createElement('div');p.setAttribute('dir','auto');p.style.cssText='margin-top:6px;white-space:pre-wrap';p.textContent=t;
+   d.appendChild(b);d.appendChild(sm);d.appendChild(p);box.appendChild(d)})}catch(e){}}
+ var _dc=window.drawChat;if(typeof _dc==='function'){window.drawChat=function(){var r=_dc.apply(this,arguments);render();return r}}
+ var _cl=window.draftClear;if(typeof _cl==='function'){window.draftClear=function(){NOTES=[];last=0;var r=_cl.apply(this,arguments);return r}}
+ function note(t){NOTES.push(t);render()}
+ function poll(){fetch(W+'/status?session='+encodeURIComponent(S)+'&after='+last,{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){
+   if(d&&d.replies&&d.replies.length){d.replies.forEach(function(x){note(x.body);if(x.id>last)last=x.id})}
+   if(d&&d.issue&&d.issue.state==='closed'&&timer){clearInterval(timer);timer=null}}).catch(function(){})}
+ function watch(){if(!timer){timer=setInterval(poll,15000);setTimeout(poll,3000)}}
+ window.bgEscalate=function(t){t=String(t||'').trim();if(t.length<2)return;
+  fetch(W+'/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({app:'doc',session:S,message:t})})
+   .then(function(r){return r.json()}).then(function(d){
+     if(d&&d.escalated){note('اتسجل طلب رقم #'+((d.issue||{}).number||'')+' عند فريق التطبيق. الرد هيوصلك هنا أول ما يجهز.');watch()}
+   }).catch(function(){})};
 })();
 </script>
 </body></html>
