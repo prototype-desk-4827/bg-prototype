@@ -761,7 +761,7 @@ function syncEmpty(){
 }
 function note(h){msg.innerHTML=h?'<span>'+h+'</span>':'';if(h)setTimeout(()=>{msg.innerHTML=''},6000)}
 document.getElementById('cclip').onclick=()=>up.click();
-function sendIt(){const t=document.getElementById('cin').value.trim();if(window.ATT&&window.ATT.length){fileSend(t);return}if(!t)return;
+function sendIt(){try{var _as=document.getElementById('addsheet');if(_as)_as.classList.remove('on')}catch(e){}const t=document.getElementById('cin').value.trim();if(window.ATT&&window.ATT.length){fileSend(t);return}if(!t)return;
  document.getElementById('dins').value=t;document.getElementById('cin').value='';tab(4);draftSend()}
 document.getElementById('csnd').onclick=sendIt;document.getElementById('cin').addEventListener('keydown',e=>{if(e.key=='Enter')sendIt()});
 // mic is wired in voice.js (MediaRecorder -> Gemini audio)
@@ -949,6 +949,7 @@ document.getElementById('cclip').onclick=asOpen;
 const FMAX=40000;
 function attCtx(){return ATT.map(f=>`[ملف: ${f.name}]\n`+(f.text||'').slice(0,FMAX)).join('\n\n')}
 async function fileSend(q){
+ try{var _as2=document.getElementById('addsheet');if(_as2)_as2.classList.remove('on')}catch(e){}
  if(!ATT.length)return false;
  try{if(q&&q.trim())bgEscalate(q)}catch(e){}
  const files=ATT.slice();
