@@ -818,7 +818,7 @@ try{document.getElementById('hmenu').onclick=aynOpenDrawer}catch(e){}
 const ot=window.tab;
 window.tab=function(n){try{sheetClose()}catch(e){}try{if(cb.parentElement!==document.body)document.body.appendChild(cb)}catch(e){}try{syncEmpty()}catch(e){}ot(n);document.body.classList.remove('home');document.body.classList.add('inp');document.body.classList.toggle('cb',n==4);document.getElementById('ptitle').textContent=names[n];window.scrollTo(0,0)};
 window.goHome=function(){try{if(cb.parentElement!==home)home.appendChild(cb)}catch(e){}document.querySelectorAll('.pane').forEach(p=>p.hidden=p.id!='home');document.body.classList.remove('inp');document.body.classList.add('home');document.body.classList.add('cb');drawHome();window.scrollTo(0,0)};
-function greet(){const g=document.getElementById('hgreet');if(g)g.textContent=(window.UILANG=='en')?'What are we doing today?':'هنعمل إيه النهارده'}
+function greet(){const g=document.getElementById('hgreet');if(g)g.textContent=(window.UILANG=='en')?'What are we doing today?':'هتعمل إيه النهاردة؟'}
 if(window.uiApply){const _ua=window.uiApply;window.uiApply=function(){_ua.apply(this,arguments);try{greet()}catch(e){}}}
 function drawHome(){const h=document.getElementById('hdocs');if(!h)return;try{h.innerHTML=all().map(d=>`<div class="fl" dir="auto">${esc(d.name)}</div>`).join('')||'-'}catch(e){}if(window.uiApply&&window.UILANG=='en')uiApply(home)}
 window.addEventListener('load',()=>{const hh=new URLSearchParams(location.hash.slice(1));if(!hh.get('doc'))goHome();else document.body.classList.add('inp')});
@@ -1044,7 +1044,7 @@ mic().onclick=()=>{if(rec&&rec.state=='recording')stopRec();else startRec()};
 
 <style>
 #hbrand{display:flex;flex-direction:column;align-items:center;gap:0;margin:0 0 14px}
-#hbrand svg.mark{display:block;width:54px;height:auto;color:#D4A017;filter:none;margin:0 auto 10px}
+#hbrand svg.mark{display:block;width:54px;height:auto;color:#2E6B4F;filter:none;margin:0 auto 10px}
 #hbrand svg g{stroke-width:7}
 #hword{font-family:'Reem Kufi',sans-serif;font-weight:600;font-size:38px;line-height:1.2;color:#2E6B4F;letter-spacing:1px;margin:0 0 10px;letter-spacing:0;margin-top:2px}
 header .logo{display:none}
