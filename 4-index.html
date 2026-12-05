@@ -566,7 +566,7 @@ se:I('<circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/>','#1565c0'),
 clip:I('<path d="M20 11l-8 8a5 5 0 0 1-7-7l9-9a3.5 3.5 0 0 1 5 5l-9 9a2 2 0 0 1-3-3l8-8"/>','#1976d2'),
 plus:I('<path d="M12 5v14M5 12h14"/>','#1c1917'),
 mic:I('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>','#fff'),
-send:I('<path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/>','#fff'),
+send:I('<path d="M12 19V6M12 6l-6 6M12 6l6 6"/>','#2E6B4F'),
 home:I('<path d="M3 11l9-8 9 8M5 10v10h14V10"/>','#fff')};
 const css=`
 body{padding-bottom:84px}
@@ -663,7 +663,8 @@ body.home{padding-bottom:18px;background:#F5F4EF}
 #cchip{border:0;display:inline-flex;align-items:center;gap:5px;cursor:pointer;font:inherit;font-size:13px;background:#E9E4D6;color:#4a463d;border-radius:99px;padding:5px 12px}
 body.inp #cbar{background:#F1EEE5;border-top:1px solid #E2DDCE}
 body.inp #cbar input{background:#FAF9F5;border:1px solid #E7E2D4}
-body.inp #csnd{background:#1c1917}
+body.inp #csnd{background:#EAF1EC;border:1px solid #2E6B4F;opacity:0;pointer-events:none;transition:opacity .12s}
+body.hastext #csnd{opacity:1;pointer-events:auto}
 body.inp #cmic{background:transparent}
 body.inp #cmic svg{stroke:#6b665c}
 body.inp #cclip{background:transparent}
@@ -766,6 +767,7 @@ function note(h){msg.innerHTML=h?'<span>'+h+'</span>':'';if(h)setTimeout(()=>{ms
 document.getElementById('cclip').onclick=()=>up.click();
 function sendIt(){try{var _as=document.getElementById('addsheet');if(_as)_as.classList.remove('on')}catch(e){}const t=document.getElementById('cin').value.trim();if(window.ATT&&window.ATT.length){fileSend(t);return}if(!t)return;
  document.getElementById('dins').value=t;document.getElementById('cin').value='';tab(4);draftSend()}
+(function(){var ci=document.getElementById('cin');function sync(){var has=!!((ci.value||'').trim())||((window.ATT||[]).length>0);document.body.classList.toggle('hastext',has)}ci.addEventListener('input',sync);ci.addEventListener('keyup',sync);ci.addEventListener('change',sync);window.__aynSyncSend=sync;sync();})();
 document.getElementById('csnd').onclick=sendIt;document.getElementById('cin').addEventListener('keydown',e=>{if(e.key=='Enter')sendIt()});
 // mic is wired in voice.js (MediaRecorder -> Gemini audio)
 
@@ -893,7 +895,7 @@ function draw(){
  const cin=document.getElementById('cin');
  if(ATT.length>1){cin.placeholder='اسأل عن الملفات أو اطلب مقارنة…'}
  else if(ATT.length==1){cin.placeholder='اسأل عين عن الملف المرفق…'}
- else{cin.placeholder='اسأل عين أو اكتب طلبك…'}
+ else{cin.placeholder='اكتب لـ عين'}try{window.__aynSyncSend&&window.__aynSyncSend()}catch(e){}
 }
 inp.onchange=async()=>{
  const fs=[...inp.files];inp.value='';
