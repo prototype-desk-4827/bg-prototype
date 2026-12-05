@@ -43,6 +43,18 @@ tr.bad td{background:#fdecee}.fl{padding:9px 11px;margin:8px 0;background:#f8faf
 #aynChip .tag{background:#eaf2f8;color:#12507b;border-radius:6px;padding:1px 6px}
 #aynChip .tag.clr4{background:#fdecea;color:#b3261e}
 #aynChip button{border:0;background:transparent;color:#666;cursor:pointer;font-size:12px;font-family:inherit;text-decoration:underline}
+#aynChip{max-width:calc(100vw - 16px);box-sizing:border-box;white-space:nowrap;overflow:hidden}
+#aynChip .mail{display:inline-block;max-width:230px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:middle}
+#aynChip .ic,#aynChip .lbl-s{display:none}
+@media (max-width:560px){
+ #aynChip{top:6px;left:6px;right:auto;max-width:calc(100vw - 58px);gap:5px;padding:3px 7px;font-size:11px;border-radius:12px;box-shadow:0 1px 6px #0002}
+ #aynChip .mail{max-width:31vw;font-size:11px;flex:0 1 auto;min-width:0}
+ #aynChip .tag{padding:0 5px;font-size:10px;border-radius:5px;line-height:16px}
+ #aynChip .lbl{display:none}
+ #aynChip .lbl-s{display:inline}
+ #aynChip .ic{display:inline;font-size:14px;line-height:1}
+ #aynChip button{font-size:11px;text-decoration:none;color:#12507b;padding:0 1px;font-weight:600}
+}
 #aynBanner{position:fixed;bottom:10px;left:10px;right:10px;z-index:9000;background:#fff4e5;border:1px solid #f0c48a;color:#7a4a00;border-radius:10px;padding:8px 12px;font-size:12px;text-align:center;font-family:inherit}
 #aynAudit{position:fixed;inset:0;background:#0f1720f2;z-index:99998;display:flex;align-items:center;justify-content:center;padding:16px}
 #aynAudit[hidden]{display:none}
@@ -1239,10 +1251,11 @@ function aynChip(){
   if(!window.AYN_USER){c.style.display='none';c.innerHTML='';return}
   const u=window.AYN_USER;
   c.style.display='flex';
-  c.innerHTML='<b>'+esc(u.email)+'</b><span class="tag">'+(ROLE_T[u.role]||u.role)+'</span>'+
-    '<span class="tag'+(u.clearance>=4?' clr4':'')+'">'+CLR_T[u.clearance]+' ('+u.clearance+')</span>'+
-    (u.clearance>=4?'<button type="button" id="aynAuditBtn">سجل التدقيق</button>':'')+
-    '<button type="button" id="aynOut">خروج</button>';
+  c.innerHTML='<b class="mail" title="'+esc(u.email)+'">'+esc(u.email)+'</b>'+
+    '<span class="tag">'+(ROLE_T[u.role]||u.role)+'</span>'+
+    '<span class="tag clr'+(u.clearance>=4?' clr4':'')+'">'+CLR_T[u.clearance]+' ('+u.clearance+')</span>'+
+    (u.clearance>=4?'<button type="button" id="aynAuditBtn" aria-label="سجل التدقيق"><span class="lbl">سجل التدقيق</span><span class="lbl-s">السجل</span></button>':'')+
+    '<button type="button" id="aynOut" aria-label="خروج"><span class="lbl">خروج</span><span class="ic">✕</span></button>';
   const ob=document.getElementById('aynOut'); if(ob) ob.onclick=async()=>{try{await window.AYN_SB.auth.signOut()}catch(e){};window.AYN_USER=null;aynChip();document.getElementById('aynGate').hidden=false};
   const ab=document.getElementById('aynAuditBtn'); if(ab) ab.onclick=aynShowAudit;
 }
