@@ -943,7 +943,8 @@ mic().onclick=()=>{if(rec&&rec.state=='recording')stopRec();else startRec()};
  var S='';try{S=localStorage.getItem('bgdoc_session')||'';if(!S){S='bgdoc-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7);localStorage.setItem('bgdoc_session',S)}}catch(e){S='bgdoc-'+Math.random().toString(36).slice(2,9)}
  var NOTES=[],last=0,timer=null;
  function render(){try{var box=document.getElementById('dchat');if(!box)return;
-  NOTES.forEach(function(t){var d=document.createElement('div');d.className='card';d.style.borderColor='#fcd34d';
+  var old=box.querySelectorAll('[data-bgnote]');for(var i=0;i<old.length;i++)old[i].parentNode.removeChild(old[i]);
+  NOTES.forEach(function(t){var d=document.createElement('div');d.className='card';d.setAttribute('data-bgnote','1');d.style.borderColor='#fcd34d';
    var b=document.createElement('b');b.textContent='BG';var sm=document.createElement('small');sm.textContent=' (من فريق التطبيق)';
    var p=document.createElement('div');p.setAttribute('dir','auto');p.style.cssText='margin-top:6px;white-space:pre-wrap';p.textContent=t;
    d.appendChild(b);d.appendChild(sm);d.appendChild(p);box.appendChild(d)})}catch(e){}}
@@ -953,7 +954,7 @@ mic().onclick=()=>{if(rec&&rec.state=='recording')stopRec();else startRec()};
  function poll(){fetch(W+'/status?session='+encodeURIComponent(S)+'&after='+last,{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){
    if(d&&d.replies&&d.replies.length){d.replies.forEach(function(x){note(x.body);if(x.id>last)last=x.id})}
    if(d&&d.issue&&d.issue.state==='closed'&&timer){clearInterval(timer);timer=null}}).catch(function(){})}
- function watch(){if(!timer){timer=setInterval(poll,15000);setTimeout(poll,3000)}}
+ var ticks=0;function watch(){if(!timer){timer=setInterval(function(){ticks++;if(ticks>120){clearInterval(timer);timer=null;return}poll()},15000);setTimeout(poll,3000)}}
  window.bgEscalate=function(t){t=String(t||'').trim();if(t.length<2)return;
   fetch(W+'/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({app:'doc',session:S,message:t})})
    .then(function(r){return r.json()}).then(function(d){
