@@ -591,7 +591,7 @@ body.cb #cbar{display:flex}
 .fcd i{position:absolute;bottom:-8px;font-style:normal;background:#1976d2;color:#fff;font-size:9px;padding:1px 8px;border-radius:99px}
 .fcd:has(input:checked){border-color:#ff1f2f;background:#fff5f5;box-shadow:0 0 0 3px #ff1f2f22}
 .ub{background:#0b2a4a;color:#fff;border-radius:16px 16px 4px 16px;padding:10px 14px;margin:12px 0 8px;max-width:88%;margin-inline-start:auto;font-size:14px;width:fit-content}
-#dchat .card{border-radius:16px}#dchat .card::before{content:"✺";color:#e0623a;font-size:20px;display:block}
+#dchat .card{border-radius:16px}#dchat .card::before{content:none}
 .opts{margin:4px 2px 8px;font-size:13px;color:var(--mut)}.opts summary{cursor:pointer;padding:4px 0}.opts select{margin:4px 0}
 .cnew{border:0;background:#e3f0ff;color:#1565c0;border-radius:99px;padding:6px 14px;font:inherit;font-size:12.5px;cursor:pointer;margin:2px 0 8px}
 @media(min-width:760px){.hg{grid-template-columns:repeat(3,1fr)}#home,.pane{max-width:900px}.fcd{width:132px;min-height:84px}#cbar{border-radius:20px 20px 0 0;left:50%;right:auto;width:900px;transform:translateX(-50%)}#cmsg{bottom:74px}}
@@ -605,7 +605,7 @@ body{background:#F1EEE5}
 .hc{background:var(--card);box-shadow:0 1px 3px #6b5b3a1a}
 .hc .i{background:#EDE8DA!important}
 .hh{color:#2b2317}
-#backbar{background:#F1EEE5;border-bottom:1px solid #E2DDCE}
+#backbar{background:#F5F4EF;border-bottom:1px solid #E9E5DA}
 #cbar{background:#F1EEE5;border-top:1px solid #E2DDCE}
 #cbar input{background:var(--card);border:1px solid #E2DDCE}
 #cclip{background:#E9E4D6}
@@ -636,8 +636,8 @@ header .lg{position:static;margin:0}
 header .logo{order:1}#hban{order:2}header .lg{order:3}
 #hban{max-height:190px;max-width:620px}
 }}
-#backbar button{background:#7A2320}
-#backbar span{color:#7A2320}
+#backbar button{background:transparent;color:#1c1917;border:1px solid #E2DDCE}
+#backbar span{color:#1c1917}
 h3{color:#7A2320}
 .hh{color:#2b2317}
 .tb button.on{background:#7A2320}
@@ -735,8 +735,8 @@ var EYEMARK='<svg class="mark" viewBox="0 0 200 130" role="img" aria-label="عي
 home.innerHTML='<div id="hbrand">' + EYEMARK + '<div id="hword">عين</div></div><h1 id="hgreet">هتعمل إيه النهاردة؟</h1>';
 const _hlimg=document.querySelector('header .logo img');if(_hlimg){const _hl=home.querySelector('#hlogo');if(_hl)_hl.src=_hlimg.src}
 document.querySelector('.tb').after(home);
-const bb=document.createElement('div');bb.id='backbar';bb.innerHTML=`<button onclick="goHome()">${ic.home}<span style="color:#fff;font-weight:600;font-size:13px">الرئيسية</span></button><span id="ptitle"></span>`;document.querySelector('.tb').after(bb);
-const names={0:'العقود',1:'جداول الكميات',2:'بحث بمصادر',3:'الحالة والحماية',4:'صياغة وفهم',5:'مقارنة العروض'};
+const bb=document.createElement('div');bb.id='backbar';bb.innerHTML=`<button onclick="goHome()">${ic.home}<span style="color:#1c1917;font-weight:600;font-size:13px">الرئيسية</span></button><span id="ptitle"></span>`;document.querySelector('.tb').after(bb);
+const names={0:'العقود',1:'جداول الكميات',2:'بحث بمصادر',3:'الحالة والحماية',4:'المحادثات',5:'مقارنة العروض'};
 // bottom bar
 const cb=document.createElement('div');cb.id='cbar';cb.innerHTML=`<button id="cclip" aria-label="attach">${ic.plus}</button><input id="cin" type="text" dir="auto" placeholder="اكتب لـ عين"><button id="cmic" aria-label="mic">${ic.mic}</button><button id="csnd" aria-label="send">${ic.send}</button>`;home.appendChild(cb);const chipEl=document.createElement('button');chipEl.id='cchip';chipEl.type='button';chipEl.innerHTML='عين<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#6b665c" stroke-width="2.5" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>';cb.insertBefore(chipEl,document.getElementById('cmic'));
 const htop=document.createElement('div');htop.id='htop';htop.innerHTML='<button id="hmenu" aria-label="menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1c1917" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><button id="hcirc" aria-label=""></button>';document.body.appendChild(htop);const sheet=document.createElement('div');sheet.id='hsheet';sheet.innerHTML='<div class="shb"></div><div class="shc">'+cards.map(c=>`<button class="shr" onclick="tab(${c[0]})"><span class="i" style="background:#EDE8DA">${ic[c[1]]}</span><b>${c[2]}</b></button>`).join('')+'</div>';document.body.appendChild(sheet);function sheetClose(){sheet.classList.remove('on')}chipEl.onclick=()=>sheet.classList.toggle('on');document.getElementById('hmenu').onclick=()=>sheet.classList.toggle('on');chipEl.style.display='none';sheet.querySelector('.shb').onclick=sheetClose;
