@@ -64,6 +64,14 @@ tr.bad td{background:#fdecee}.fl{padding:9px 11px;margin:8px 0;background:#f8faf
 #aynAudit th,#aynAudit td{border:1px solid #dde5ec;padding:5px 7px;vertical-align:top}
 #aynAudit th{background:#eef4f9}
 #aynAudit .aclose{margin-top:10px;border:0;background:#12507b;color:#fff;border-radius:8px;padding:8px 14px;cursor:pointer;font-family:inherit}
+@media (max-width:560px){
+ #aynAudit .acard{padding:12px;max-height:88vh}
+ #aynAudit thead{display:none}
+ #aynAudit table,#aynAudit tbody,#aynAudit tr,#aynAudit td{display:block;width:auto}
+ #aynAudit tr{border:1px solid #dde5ec;border-radius:9px;padding:7px 9px;margin-bottom:7px;background:#fbfdff}
+ #aynAudit td{border:0;padding:1px 0;font-size:12px;word-break:break-word}
+ #aynAudit td::before{content:attr(data-l)": ";color:#6b7c8c;font-size:11px}
+}
 </style>
 <div id="aynChip"></div>
 <div id="aynAudit" hidden><div class="acard"><h3>سجل التدقيق</h3><div id="aynAuditBody"></div><button class="aclose" type="button" onclick="document.getElementById('aynAudit').hidden=true">إغلاق</button></div></div>
@@ -1273,8 +1281,8 @@ async function aynShowAudit(){
     const {data,error}=await window.AYN_SB.from('audit_log').select('created_at,user_email,action,doc_name,detail').order('created_at',{ascending:false}).limit(50);
     if(error)throw error;
     if(!data||!data.length){box.innerHTML='<div>السجل فاضي.</div>';return}
-    box.innerHTML='<table><tr><th>الوقت</th><th>المستخدم</th><th>الإجراء</th><th>المستند</th><th>تفاصيل</th></tr>'+
-      data.map(r=>'<tr><td dir="ltr">'+esc(new Date(r.created_at).toLocaleString('ar-EG'))+'</td><td dir="ltr">'+esc(r.user_email||'')+'</td><td>'+esc(r.action||'')+'</td><td>'+esc(r.doc_name||'')+'</td><td>'+esc(r.detail||'')+'</td></tr>').join('')+'</table>';
+    box.innerHTML='<table><thead><tr><th>الوقت</th><th>المستخدم</th><th>الإجراء</th><th>المستند</th><th>تفاصيل</th></tr></thead><tbody>'+
+      data.map(r=>'<tr><td data-l="الوقت" dir="ltr">'+esc(new Date(r.created_at).toLocaleString('ar-EG'))+'</td><td data-l="المستخدم" dir="ltr">'+esc(r.user_email||'')+'</td><td data-l="الإجراء">'+esc(r.action||'')+'</td><td data-l="المستند">'+esc(r.doc_name||'')+'</td><td data-l="تفاصيل">'+esc(r.detail||'')+'</td></tr>').join('')+'</tbody></table>';
   }catch(e){box.innerHTML='<div>تعذر تحميل السجل: '+esc(e.message||String(e))+'</div>'}
 }
 async function aynAfterLogin(session){
