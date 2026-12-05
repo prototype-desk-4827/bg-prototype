@@ -172,16 +172,27 @@ async function pdfPageText(pg){const tc=await pg.getTextContent();const items=tc
  return rows.map(r=>lineText(r.items)).filter(s=>s.trim()).join('\n')}
 async function ocrCanvas(cv,prog){const w=await Tesseract.createWorker((window.OCRLANG||'ara'),1,{...(/github\.io$/.test(location.hostname)?{}:{workerPath:'libs/worker.min.js',corePath:'libs/',langPath:'libs/',gzip:true,workerBlobURL:false}),logger:m=>prog&&m.status=='recognizing text'&&prog(m.progress)});
  const r=await w.recognize(cv);await w.terminate();return r.data.text}
+async function visionText(cv,prog){
+ if(prog)prog('قراءة الصورة');
+ let c=cv;const max=1500;
+ if(Math.max(c.width,c.height)>max){const k=max/Math.max(c.width,c.height);const c2=document.createElement('canvas');c2.width=Math.round(c.width*k);c2.height=Math.round(c.height*k);c2.getContext('2d').drawImage(c,0,0,c2.width,c2.height);c=c2}
+ const data=c.toDataURL('image/jpeg',0.86).split(',')[1];
+ const t=await aiAsk('استخرج كل النص الظاهر في الصورة حرفيًا من غير أي شرح أو تعليق. لو فيه جدول اكتب كل بند في سطر لوحده مع الأرقام كما هي. لو مفيش نص اكتب: (لا يوجد نص).',{mimeType:'image/jpeg',data:data});
+ return String(t||'').trim()}
 async function readPdf(buf,prog){pdfjsLib.GlobalWorkerOptions.workerSrc='./5-pdf.worker.min.js';
  const pdf=await pdfjsLib.getDocument({data:buf}).promise;const pages=[];let ocr=false;
  for(let i=1;i<=pdf.numPages;i++){const pg=await pdf.getPage(i);let t=await pdfPageText(pg);
-  if(t.replace(/\s/g,'').length<20){ // no text layer: scanned page -> OCR
-   const vp=pg.getViewport({scale:3});const cv=document.createElement('canvas');cv.width=vp.width;cv.height=vp.height;
-   await pg.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise;t=await ocrCanvas(cv,p=>prog&&prog('OCR صفحة '+i+': '+Math.round(p*100)+'%'));ocr=true}
+  if(t.replace(/\s/g,'').length<20){ // صفحة سكانر: قراءة بالرؤية عبر الـ worker
+   if(i<=12){
+    const vp=pg.getViewport({scale:2});const cv=document.createElement('canvas');cv.width=vp.width;cv.height=vp.height;
+    await pg.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise;
+    t=await visionText(cv,function(m){prog&&prog('قراءة صفحة '+i+': '+m)});ocr=true
+   } else { t=''; ocr=true }
+  }
   pages.push(t)}
  return{pages,ocr}}
 async function readImage(file,prog){const bmp=await createImageBitmap(file);const cv=document.createElement('canvas');cv.width=bmp.width;cv.height=bmp.height;cv.getContext('2d').drawImage(bmp,0,0);
- return{pages:[await ocrCanvas(cv,p=>prog&&prog('OCR: '+Math.round(p*100)+'%'))],ocr:true}}
+ return{pages:[await visionText(cv,function(m){prog&&prog(m)})],ocr:true}}
 async function readFile(f,prog){const n=f.name.toLowerCase();let r;
  if(/\.(xlsx|xlsm|xls)$/.test(n))r=await readXlsx(await f.arrayBuffer());
  else if(/\.docx$/.test(n))r=await readDocx(await f.arrayBuffer());
@@ -926,16 +937,12 @@ sh.innerHTML='<div class="asb"></div><div class="asp">'+
   '<button class="ast" id="asimages"><span class="asi">'+isvg.img+'</span><span>صور</span></button>'+
   '<button class="ast" id="ascam"><span class="asi">'+isvg.cam+'</span><span>كاميرا</span></button>'+
  '</div>'+
- '<button class="asrow" id="asvideo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="6" width="12" height="12" rx="2"/><path d="M15 11l5-3v8l-5-3z"/></svg><span>تسجيل فيديو</span></button>'+
- '<button class="asrow" id="asproj"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h6l2 2h10v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/></svg><span>إضافة لمشروع</span></button>'+
  '</div>';
 document.body.appendChild(sh);
 function asOpen(){sh.classList.add('on')}
 function asClose(){sh.classList.remove('on')}
 sh.querySelector('.asb').onclick=asClose;document.getElementById('asx').onclick=asClose;
 document.getElementById('asfiles').onclick=function(){asClose();inp.click()};
-document.getElementById('asvideo').onclick=function(){asClose();vnote('تسجيل الفيديو هيبقى متاح قريب.')};
-document.getElementById('asproj').onclick=function(){asClose();vnote('إضافة لمشروع هتبقى متاحة قريب.')};
 const iup=document.createElement('input');iup.type='file';iup.id='iup';iup.accept='image/*';iup.multiple=true;
 iup.style.cssText='position:fixed;left:-9999px;width:1px;height:1px;opacity:0';document.body.appendChild(iup);
 const cup=document.createElement('input');cup.type='file';cup.id='cup';cup.accept='image/*';cup.setAttribute('capture','environment');
